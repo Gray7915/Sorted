@@ -1,0 +1,9 @@
+@host = http://localhost:5157
+
+POST {{host}}/api/clients
+Content-Type: application/json
+
+{ "name": "Test Client", "email": "test@example.com" }
+
+###
+GET {{host}}/api/clients

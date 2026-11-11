@@ -1,4 +1,6 @@
 using Api.Features.Clients;
+using Api.Features.Firms;
+using Api.Features.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Infrastructure.Data;
@@ -16,19 +18,24 @@ public class AppDbContext : DbContext
     private Guid CurrentFirmId => _tenant.FirmId;
 
     public DbSet<Client> Clients => Set<Client>();
-
+    public DbSet<Firm> Firms => Set<Firm>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Every query on Clients is automatically limited to the current firm.
         modelBuilder.Entity<Client>().HasQueryFilter(c => c.FirmId == CurrentFirmId);
         modelBuilder.Entity<Client>().HasIndex(c => new { c.FirmId, c.Name });
+        modelBuilder.Entity<Firm>().HasQueryFilter(f => f.Id == CurrentFirmId);
+        modelBuilder.Entity<User>().HasQueryFilter(u => u.FirmId == CurrentFirmId);
+        modelBuilder.Entity<UserInvitation>().HasQueryFilter(i => i.FirmId == CurrentFirmId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         // New rows are stamped with the current firm automatically.
         foreach (var entry in ChangeTracker.Entries<ITenantEntity>()
-                     .Where(e => e.State == EntityState.Added))
+             .Where(e => e.State == EntityState.Added && e.Entity.FirmId == Guid.Empty))
         {
             entry.Entity.FirmId = CurrentFirmId;
         }

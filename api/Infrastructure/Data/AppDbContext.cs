@@ -28,7 +28,12 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Client>().HasIndex(c => new { c.FirmId, c.Name });
         modelBuilder.Entity<Firm>().HasQueryFilter(f => f.Id == CurrentFirmId);
         modelBuilder.Entity<User>().HasQueryFilter(u => u.FirmId == CurrentFirmId);
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<UserInvitation>().HasQueryFilter(i => i.FirmId == CurrentFirmId);
+        modelBuilder.Entity<UserInvitation>().HasIndex(i => i.TokenHash).IsUnique();
+
+        modelBuilder.Entity<User>().HasOne<Firm>().WithMany().HasForeignKey(u => u.FirmId);
+        modelBuilder.Entity<UserInvitation>().HasOne<Firm>().WithMany().HasForeignKey(i => i.FirmId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)

@@ -115,6 +115,11 @@ namespace api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("FirmId");
+
                     b.ToTable("Users");
                 });
 
@@ -149,7 +154,30 @@ namespace api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FirmId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
                     b.ToTable("UserInvitations");
+                });
+
+            modelBuilder.Entity("Api.Features.Users.User", b =>
+                {
+                    b.HasOne("Api.Features.Firms.Firm", null)
+                        .WithMany()
+                        .HasForeignKey("FirmId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Features.Users.UserInvitation", b =>
+                {
+                    b.HasOne("Api.Features.Firms.Firm", null)
+                        .WithMany()
+                        .HasForeignKey("FirmId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

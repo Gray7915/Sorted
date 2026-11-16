@@ -35,7 +35,7 @@ public static class UserEndpoints
             if (string.IsNullOrWhiteSpace(req.Name))
                 return Results.ValidationProblem(
                     new Dictionary<string, string[]> { ["name"] = ["Name is required."] });
-
+ 
             // Never leave a firm without an active admin.
             var losingAdmin = user.Role == UserRole.Admin
                               && (req.Role != UserRole.Admin || !req.IsActive);

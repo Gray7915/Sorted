@@ -1,0 +1,92 @@
+
+.calendar-container {
+  background: #ffffff;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  color: #1e293b;
+}
+
+/* Calendar typography */
+.calendar-container {
+  font-family: inherit;
+}
+
+/* Toolbar */
+.calendar-container .fc-toolbar-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #172554;
+}
+
+/* Toolbar buttons */
+.calendar-container .fc-button {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.calendar-container .fc-button:hover {
+  background: #294d76;
+  border-color: #294d76;
+}
+
+/* Calendar headers */
+.calendar-container .fc-col-header-cell {
+  background: #f8fafc;
+  padding: 12px 0;
+}
+
+.calendar-container .fc-col-header-cell-cushion {
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* Calendar cells */
+.calendar-container .fc-daygrid-day-number {
+  color: #334155;
+  padding: 8px;
+  text-decoration: none;
+}
+
+/* Events */
+.calendar-container .fc-event {
+  border-radius: 5px;
+  padding: 3px 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* Event categories */
+.calendar-container .court-date {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.calendar-container .deadline {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.calendar-container .meeting {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.calendar-container .reminder {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .calendar-container {
+    padding: 12px;
+  }
+}

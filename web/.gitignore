@@ -44,3 +44,8 @@ Thumbs.db
 *.ntvs*
 *.njsproj
 *.sw?
+
+secrets.json
+appsettings.*.local.json
+.env
+.env.local

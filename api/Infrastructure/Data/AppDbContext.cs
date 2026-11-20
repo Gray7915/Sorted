@@ -23,6 +23,8 @@ public class AppDbContext : DbContext
     public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<User>().HasIndex(u => new {u.EntraTid, u.EntraOid}).IsUnique();
+        
         // Every query on Clients is automatically limited to the current firm.
         modelBuilder.Entity<Client>().HasQueryFilter(c => c.FirmId == CurrentFirmId);
         modelBuilder.Entity<Client>().HasIndex(c => new { c.FirmId, c.Name });

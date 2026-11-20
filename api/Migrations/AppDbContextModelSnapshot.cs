@@ -97,6 +97,12 @@ namespace api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("EntraOid")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EntraTid")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("FirmId")
                         .HasColumnType("uuid");
 
@@ -119,6 +125,9 @@ namespace api.Migrations
                         .IsUnique();
 
                     b.HasIndex("FirmId");
+
+                    b.HasIndex("EntraTid", "EntraOid")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Api.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Web;
 
 namespace Api.Features.Users;
 
@@ -35,7 +36,7 @@ public static class UserEndpoints
             if (string.IsNullOrWhiteSpace(req.Name))
                 return Results.ValidationProblem(
                     new Dictionary<string, string[]> { ["name"] = ["Name is required."] });
- 
+
             // Never leave a firm without an active admin.
             var losingAdmin = user.Role == UserRole.Admin
                               && (req.Role != UserRole.Admin || !req.IsActive);
@@ -45,7 +46,7 @@ public static class UserEndpoints
                     u.Id != id && u.Role == UserRole.Admin && u.IsActive);
                 if (otherAdmins == 0)
                     return Results.ValidationProblem(new Dictionary<string, string[]>
-                        { ["role"] = ["The firm must keep at least one active admin."] });
+                    { ["role"] = ["The firm must keep at least one active admin."] });
             }
 
             user.Name = req.Name.Trim();
@@ -108,29 +109,31 @@ public static class UserEndpoints
 
         // ---- Accepting an invitation (called by the invited person, who has no firm context yet) ----
 
-        app.MapPost("/api/invitations/{token}/accept",
-            async (string token, AcceptInvitationRequest req, AppDbContext db) =>
+        app.MapPost("/api/invitations/{token}/accept", async (string token, AcceptInvitationRequest req, System.Security.Claims.ClaimsPrincipal principal, AppDbContext db) =>
         {
+            if (!Guid.TryParse(principal.GetObjectId(), out var oid) ||
+                !Guid.TryParse(principal.GetTenantId(), out var tid))
+                return Results.Unauthorized();
+
             if (string.IsNullOrWhiteSpace(req.Name))
                 return Results.ValidationProblem(
                     new Dictionary<string, string[]> { ["name"] = ["Name is required."] });
 
             var hash = HashToken(token);
-
-            // IgnoreQueryFilters: the invitee isn't signed in, so there is no current firm to filter by.
-            var invitation = await db.UserInvitations
-                .IgnoreQueryFilters()
+            var invitation = await db.UserInvitations.IgnoreQueryFilters()
                 .FirstOrDefaultAsync(i => i.TokenHash == hash);
 
-            // Same response for unknown, used and expired tokens, so nothing can be probed.
             if (invitation is null || invitation.AcceptedUtc is not null || invitation.ExpiresUtc < DateTime.UtcNow)
                 return Results.NotFound();
 
-            if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == invitation.Email))
-                return Results.Conflict(new { error = "This email already has an account." });
+            if (await db.Users.IgnoreQueryFilters().AnyAsync(u =>
+                    (u.EntraTid == tid && u.EntraOid == oid) || u.Email == invitation.Email))
+                return Results.Conflict(new { error = "This account already exists." });
 
             var user = new User
             {
+                EntraTid = tid,
+                EntraOid = oid,
                 FirmId = invitation.FirmId,
                 Name = req.Name.Trim(),
                 Email = invitation.Email,
@@ -141,7 +144,7 @@ public static class UserEndpoints
             db.Users.Add(user);
             await db.SaveChangesAsync();
             return Results.Ok(ToDto(user));
-        }).WithTags("Users");
+        }).RequireAuthorization().WithTags("Users");
     }
 
     private static string HashToken(string token) =>

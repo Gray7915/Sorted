@@ -21,6 +21,8 @@ public class AppDbContext : DbContext
     public DbSet<Firm> Firms => Set<Firm>();
     public DbSet<User> Users => Set<User>();
     public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
+
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>().HasIndex(u => new {u.EntraTid, u.EntraOid}).IsUnique();

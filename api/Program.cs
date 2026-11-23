@@ -21,6 +21,10 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins("http://localhost:5173")
     .AllowAnyHeader()
     .AllowAnyMethod()));
+
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -33,6 +37,8 @@ app.UseAuthorization();
 app.MapClientEndpoints();
 app.MapFirmEndpoints();
 app.MapUserEndpoints();
+app.MapGoogleEndpoints();
+app.MapGmailEndpoints();
 
 app.MapGet("/api/me", async (ClaimsPrincipal principal, UserService users) =>
 {

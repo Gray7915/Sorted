@@ -8,20 +8,34 @@ public class UserService(AppDbContext db, ILogger<UserService> logger)
     public async Task<User> GetOrCreateAsync(
         Guid tid, Guid oid, string? email, string? name, string? preferredUsername)
     {
+
         var existing = await Find(tid, oid);
         if (existing is not null) return existing;
 
         var resolvedEmail = (email ?? preferredUsername ?? $"{oid}@unknown.local")
             .Trim().ToLowerInvariant();
 
+        var invite = await db.UserInvitations
+            .IgnoreQueryFilters()   // the tenant filter would call CurrentFirmId and throw
+            .Where(i => i.Email == resolvedEmail
+                        && i.AcceptedUtc == null
+                        && i.ExpiresUtc > DateTime.UtcNow)
+            .OrderByDescending(i => i.CreatedUtc)
+            .FirstOrDefaultAsync();
+
+        if (invite is null) return null;   // no invitation, no firm, no account
+
         var user = new User
         {
             EntraTid = tid,
             EntraOid = oid,
+            FirmId = invite.FirmId,        // explicit, so SaveChanges won't stamp it
+            Role = invite.Role,
             Email = resolvedEmail,
             Name = string.IsNullOrWhiteSpace(name) ? resolvedEmail : name.Trim(),
         };
 
+        invite.AcceptedUtc = DateTime.UtcNow;
         db.Users.Add(user);
         try
         {

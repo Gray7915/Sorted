@@ -4,10 +4,11 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Identity.Web;
 
 public static class GoogleEndpoints
 {
-    private record PendingAuth(string UserOid, string CodeVerifier);
+    private record PendingAuth(string UserKey, string CodeVerifier);
 
     public static void MapGoogleEndpoints(this IEndpointRouteBuilder app)
     {
@@ -21,16 +22,16 @@ public static class GoogleEndpoints
 
     private static IResult Connect(ClaimsPrincipal user, IConfiguration cfg, IMemoryCache cache)
     {
-        var oid = user.FindFirstValue("oid")
-                  ?? user.FindFirstValue("http://schemas.microsoft.com/identity/claims/objectidentifier");
-        if (oid is null) return Results.Unauthorized();
+        var oid = user.GetObjectId();
+        var tid = user.GetTenantId();
+        if (oid is null || tid is null) return Results.Unauthorized();
 
         var state = Base64Url(RandomNumberGenerator.GetBytes(32));
         var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
         var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
-        cache.Set($"gstate:{state}", new PendingAuth(oid, verifier), TimeSpan.FromMinutes(10));
-
+        cache.Set($"gstate:{state}", new PendingAuth($"{tid}:{oid}", verifier), TimeSpan.FromMinutes(10));
+        
         var url = QueryHelpers.AddQueryString("https://accounts.google.com/o/oauth2/v2/auth",
             new Dictionary<string, string?>
             {
@@ -80,7 +81,7 @@ public static class GoogleEndpoints
             return Fail();
 
         // Dev only: held in memory, lost on restart
-        cache.Set($"gtoken:{pending.UserOid}", refresh);
+        cache.Set($"gtoken:{pending.UserKey}", refresh);
 
         return Results.Redirect($"{front}/?gmail=connected");
     }

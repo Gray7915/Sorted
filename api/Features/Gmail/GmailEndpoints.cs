@@ -6,6 +6,7 @@ using Google.Apis.Gmail.v1;
 using Google.Apis.Services;
 using Google.Apis.Util;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Identity.Web;
 
 public static class GmailEndpoints
 {
@@ -18,11 +19,11 @@ public static class GmailEndpoints
         ClaimsPrincipal user, IConfiguration cfg, IMemoryCache cache,
         int max = 10, CancellationToken ct = default)
     {
-        var oid = user.FindFirstValue("oid")
-                  ?? user.FindFirstValue("http://schemas.microsoft.com/identity/claims/objectidentifier");
-        if (oid is null) return Results.Unauthorized();
-
-        if (!cache.TryGetValue($"gtoken:{oid}", out string? refresh) || refresh is null)
+        var oid = user.GetObjectId();
+        var tid = user.GetTenantId();
+        if (oid is null || tid is null) return Results.Unauthorized();
+        var key = $"gtoken:{user.GetTenantId()}:{user.GetObjectId()}";
+        if (!cache.TryGetValue(key, out string? refresh) || refresh is null)
             return Results.Json(new { error = "gmail_not_connected" }, statusCode: 409);
 
         var flow = new GoogleAuthorizationCodeFlow(new GoogleAuthorizationCodeFlow.Initializer
@@ -77,7 +78,7 @@ public static class GmailEndpoints
         catch (TokenResponseException)
         {
             // Refresh token revoked or expired (e.g. 7-day limit in Testing mode)
-            cache.Remove($"gtoken:{oid}");
+            cache.Remove(key);
             return Results.Json(new { error = "gmail_not_connected" }, statusCode: 409);
         }
     }

@@ -2,6 +2,8 @@ using Api.Features.Clients;
 using Api.Features.Firms;
 using Api.Features.Users;
 using Api.Infrastructure.Data;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using System.Security.Claims;
@@ -10,9 +12,10 @@ using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddMicrosoftIdentityWebApiAuthentication(builder.Configuration, "AzureAd");
-builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<ITenantProvider, DevTenantProvider>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantProvider, ClaimsTenantProvider>();
+builder.Services.AddScoped<IClaimsTransformation, FirmClaimsTransformation>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddDbContext<AppDbContext>
 (options => options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
@@ -24,6 +27,10 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient();
+
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+    .AddPolicy("HasFirm", p => p.RequireAuthenticatedUser().RequireClaim("firm_id"));
 
 var app = builder.Build();
 
@@ -52,9 +59,12 @@ app.MapGet("/api/me", async (ClaimsPrincipal principal, UserService users) =>
         principal.FindFirstValue("name"),
         principal.FindFirstValue("preferred_username"));
 
+    if (user is null)
+        return Results.Json(new { error = "no_invitation" }, statusCode: 403);
+
     return Results.Ok(new { user.Id, user.Name, user.Email });
 }).RequireAuthorization();
 
 app.Run();
 
-public partial class Program{}
+public partial class Program { }

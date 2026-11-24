@@ -17,9 +17,7 @@ public class UserService(AppDbContext db, ILogger<UserService> logger)
 
         var invite = await db.UserInvitations
             .IgnoreQueryFilters()   // the tenant filter would call CurrentFirmId and throw
-            .Where(i => i.Email == resolvedEmail
-                        && i.AcceptedUtc == null
-                        && i.ExpiresUtc > DateTime.UtcNow)
+            .Where(i => i.Email == resolvedEmail && i.AcceptedUtc == null && i.ExpiresUtc > DateTime.UtcNow)
             .OrderByDescending(i => i.CreatedUtc)
             .FirstOrDefaultAsync();
 

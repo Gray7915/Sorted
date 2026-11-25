@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useMsal } from "@azure/msal-react";
 import { InteractionRequiredAuthError } from "@azure/msal-browser";
-import { apiScopes } from "./authConfig";
+import { apiScopes } from "../auth/authConfig";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL as string;
 

@@ -1,5 +1,5 @@
 import { useMsal } from "@azure/msal-react";
-import { useMe } from "../FirmGate";
+import { useMe } from "../auth/FirmGate";
 
 export default function Dashboard() {
   const { instance } = useMsal();

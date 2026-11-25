@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { useMsal } from "@azure/msal-react";
-import { ApiError, useApi } from "../useApi";
+import { ApiError, useApi } from "../api/useApi";
 
 export default function AcceptInvite() {
   const api = useApi();

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useApi } from "../useApi";
+import { useApi } from "../api/useApi";
 import { SendInvite } from "../components/InviteUserForm";
 
 type TeamUser = { id: string; name: string; email: string; role: string; isActive: boolean };

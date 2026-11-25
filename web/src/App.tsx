@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
-import { apiScopes } from "./authConfig";
-import { AdminOnly, FirmGate } from "./FirmGate";
+import { apiScopes } from "./auth/authConfig";
+import { AdminOnly, FirmGate } from "./auth/FirmGate";
 import Navbar from "./components/Navbar";
-import CalendarPage from "./pages/Calendar";
-import EmailPage from "./pages/Email";
-import AcceptInvite from "./pages/AcceptInvite";
-import Dashboard from "./pages/Dashboard";
+import CalendarPage from "./pages/CalendarPage";
+import EmailPage from "./pages/EmailPage";
+import AcceptInvite from "./pages/AcceptInvitePage";
+import Dashboard from "./pages/DashboardPage";
 import TeamPage from "./pages/TeamPage";
 
 function Layout() {

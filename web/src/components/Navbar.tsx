@@ -2,7 +2,7 @@ import { NavLink } from 'react-router'
 import emailIcon from "../assets/emailIconWhite.svg"
 import calendarIcon from "../assets/CalendarBlack.svg"
 import "./Navbar.css"
-import { useMe } from "../FirmGate";
+import { useMe } from "../auth/FirmGate";
 
 
 export default function Navbar() {

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useMsal } from "@azure/msal-react";
 import { InteractionRequiredAuthError } from "@azure/msal-browser";
-import { apiScopes } from "./authConfig";
+import { apiScopes } from "./auth/authConfig";
 
 export function useGetToken() {
   const { instance, accounts } = useMsal();

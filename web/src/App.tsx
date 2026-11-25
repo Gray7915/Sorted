@@ -1,109 +1,66 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
+import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
-import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import { apiScopes } from "./authConfig";
+import { AdminOnly, FirmGate } from "./FirmGate";
+import Navbar from "./components/Navbar";
+import CalendarPage from "./pages/Calendar";
+import EmailPage from "./pages/Email";
+import AcceptInvite from "./pages/AcceptInvite";
+import Dashboard from "./pages/Dashboard";
+import TeamPage from "./pages/TeamPage";
 
-const API = import.meta.env.VITE_API_BASE_URL as string;
+function Layout() {
+  return (
+    <div className="app">
+      <Navbar />
+      <main>
+        <Outlet />
+      </main>
+    </div>
+  );
+}
 
 export default function App() {
-  const { instance, accounts } = useMsal();
+  const { instance } = useMsal();
   const isAuthenticated = useIsAuthenticated();
-  const [me, setMe] = useState<unknown>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const called = useRef(false);
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
 
+  // Remember an invite link across the sign-in redirect
   useEffect(() => {
-    if (!isAuthenticated || called.current) return;
-    called.current = true;
+    if (isAuthenticated || pathname !== "/accept") return;
+    const token = new URLSearchParams(search).get("token");
+    if (token) sessionStorage.setItem("inviteToken", token);
+  }, [isAuthenticated, pathname, search]);
 
-    (async () => {
-      try {
-        let accessToken: string;
-        try {
-          ({ accessToken } = await instance.acquireTokenSilent({
-            scopes: apiScopes,
-            account: accounts[0],
-          }));
-        } catch (e) {
-          if (e instanceof InteractionRequiredAuthError) {
-            await instance.acquireTokenRedirect({ scopes: apiScopes, account: accounts[0] });
-            return;
-          }
-          throw e;
-        }
-
-        const res = await fetch(`${API}/api/me`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
-        if (!res.ok) throw new Error(`API ${res.status}`);
-        setMe(await res.json());
-      } catch (e) {
-        setErr(String(e));
-      }
-    })();
-  }, [isAuthenticated, instance, accounts]);
+  // ...and send them back to it once signed in
+  useEffect(() => {
+    if (!isAuthenticated || pathname === "/accept") return;
+    const token = sessionStorage.getItem("inviteToken");
+    if (token) navigate(`/accept?token=${encodeURIComponent(token)}`, { replace: true });
+  }, [isAuthenticated, pathname, navigate]);
 
   if (!isAuthenticated) {
     return (
       <button onClick={() => instance.loginRedirect({ scopes: ["openid", "profile", ...apiScopes] })}>
-        Sign in
+        Sign in / Sign up
       </button>
     );
   }
 
- return (
-    <>
-      <p>Signed in as {accounts[0].name ?? accounts[0].username}</p>
-      {err && <pre>{err}</pre>}
-      <pre>{JSON.stringify(me, null, 2)}</pre>
-      <Inbox />
-      <button onClick={() => instance.logoutRedirect()}>Sign out</button>
-    </>
-  );
-}
-
-
-import { useGetToken } from "./useGetToken";
-
-type Email = { id: string; from: string; subject: string; date: string; snippet: string };
-
-export function Inbox() {
-  const getToken = useGetToken();
-  const [emails, setEmails] = useState<Email[] | null>(null);
-  const [needsConnect, setNeedsConnect] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const res = await fetch("/api/gmail/messages?max=10", {
-        headers: { Authorization: `Bearer ${await getToken()}` },
-      });
-      if (res.status === 409) return setNeedsConnect(true);
-      if (res.ok) setEmails(await res.json());
-    })();
-  }, [getToken]);
-
-  async function connectGmail() {
-    const res = await fetch("/api/google/connect", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${await getToken()}` },
-    });
-    const { url } = await res.json();
-    window.location.href = url;
-  }
-
-  if (needsConnect)
-    return <button onClick={connectGmail}>Connect Gmail</button>;
-  if (!emails) return <p>Loading…</p>;
-
   return (
-    <ul>
-      {emails.map((e) => (
-        <li key={e.id}>
-          <strong>{e.subject || "(no subject)"}</strong>
-          <div>{e.from} · {e.date}</div>
-          <div>{e.snippet}</div>
-        </li>
-      ))}
-    </ul>
+    <Routes>
+      {/* needs sign-in only: the invitee has no firm yet */}
+      <Route path="/accept" element={<AcceptInvite />} />
+
+      {/* needs sign-in and a firm */}
+      <Route element={<FirmGate><Layout /></FirmGate>}>
+        <Route index element={<Dashboard />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="email" element={<EmailPage />} />
+        <Route path="team" element={<AdminOnly><TeamPage /></AdminOnly>} />
+      </Route>
+    </Routes>
   );
 }

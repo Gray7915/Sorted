@@ -2,13 +2,17 @@ import { NavLink } from 'react-router'
 import emailIcon from "../assets/emailIconWhite.svg"
 import calendarIcon from "../assets/CalendarBlack.svg"
 import "./Navbar.css"
+import { useMe } from "../FirmGate";
+
 
 export default function Navbar() {
-  const navLinks = [
-    { name: "", path: "/" },
-    { name: "", path: "/calendar", icon: calendarIcon },
-    { name: "", path: "/email", icon: emailIcon },
-  ];
+const me = useMe();
+const navLinks = [
+  { name: "", path: "/" },
+  { name: "", path: "/calendar", icon: calendarIcon },
+  { name: "", path: "/email", icon: emailIcon },
+  ...(me.role === "Admin" ? [{ name: "Team", path: "/team" }] : []),
+];
 
   return (
     <aside className="sidebar">

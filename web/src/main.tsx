@@ -6,7 +6,6 @@ import { MsalProvider } from "@azure/msal-react";
 import { msalConfig } from "./authConfig";
 import './index.css'
 import App from './App.tsx'
-import { Inbox } from './App.tsx';
 
 const msalInstance = new PublicClientApplication(msalConfig);
 

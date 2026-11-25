@@ -1,6 +1,8 @@
 using System.Buffers.Text;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Api.Features.Firms;
 using Api.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
@@ -14,13 +16,13 @@ public record InviteUserRequest(string Email, UserRole Role);
 public record InvitationDto(Guid Id, string Email, UserRole Role, DateTime ExpiresUtc);
 public record InvitationCreatedDto(Guid Id, string Email, UserRole Role, DateTime ExpiresUtc, string Token);
 public record AcceptInvitationRequest(string Name);
-
+public record SignUpRequest(string FirmName, string Name);
 public static class UserEndpoints
 {
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
         // TODO: restrict everything in this group to admins once authentication exists.
-        var group = app.MapGroup("/api/users").WithTags("Users");
+        var group = app.MapGroup("/api/users").WithTags("Users").RequireAuthorization("HasFirm");
 
         group.MapGet("/", async (AppDbContext db) =>
             await db.Users
@@ -145,6 +147,46 @@ public static class UserEndpoints
             await db.SaveChangesAsync();
             return Results.Ok(ToDto(user));
         }).RequireAuthorization().WithTags("Users");
+
+        app.MapPost("/api/signup", async (SignUpRequest req, ClaimsPrincipal principal, AppDbContext db) =>
+        {
+            if (!Guid.TryParse(principal.GetObjectId(), out var oid) ||
+                !Guid.TryParse(principal.GetTenantId(), out var tid))
+                return Results.Unauthorized();
+
+            var errors = new Dictionary<string, string[]>();
+            if (string.IsNullOrWhiteSpace(req.FirmName)) errors["firmName"] = ["Firm name is required."];
+            if (errors.Count > 0) return Results.ValidationProblem(errors);
+
+            var email = (principal.FindFirstValue("email") ?? principal.FindFirstValue("preferred_username"))
+                ?.Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(email))
+                return Results.BadRequest(new { error = "No email on the token." });
+
+            // Already signed up (or already invited and accepted)?
+            if (await db.Users.IgnoreQueryFilters().AnyAsync(u =>
+                    (u.EntraTid == tid && u.EntraOid == oid) || u.Email == email))
+                return Results.Conflict(new { error = "This account already exists." });
+
+            var firm = new Firm { Name = req.FirmName.Trim() };
+            var name = principal.FindFirstValue("name") ?? principal.FindFirstValue("preferred_username");
+
+            var user = new User
+            {
+                EntraTid = tid,
+                EntraOid = oid,
+                FirmId = firm.Id,
+                Name = (name ?? email!).Trim(),   // nothing here reads req.Name
+                Email = email!,
+                Role = UserRole.Admin
+            };
+
+            db.Firms.Add(firm);
+            db.Users.Add(user);
+            await db.SaveChangesAsync();
+
+            return Results.Ok(ToDto(user));
+        }).RequireAuthorization();
     }
 
     private static string HashToken(string token) =>

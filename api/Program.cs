@@ -30,7 +30,9 @@ builder.Services.AddHttpClient();
 
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
-    .AddPolicy("HasFirm", p => p.RequireAuthenticatedUser().RequireClaim("firm_id"));
+    .AddPolicy("HasFirm", p => p.RequireAuthenticatedUser().RequireClaim("firm_id"))
+    .AddPolicy("Admin", p => p.RequireAuthenticatedUser().RequireClaim("firm_id").RequireClaim("role", "Admin"));
+
 
 var app = builder.Build();
 
@@ -62,7 +64,7 @@ app.MapGet("/api/me", async (ClaimsPrincipal principal, UserService users) =>
     if (user is null)
         return Results.Json(new { error = "no_invitation" }, statusCode: 403);
 
-    return Results.Ok(new { user.Id, user.Name, user.Email });
+    return Results.Ok(new { user.Id, user.Name, user.Email, user.Role});
 }).RequireAuthorization();
 
 app.Run();

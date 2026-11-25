@@ -22,13 +22,18 @@ public class AppDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
 
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new ClientConfiguration(this));
         modelBuilder.ApplyConfiguration(new FirmConfiguration(this));
         modelBuilder.ApplyConfiguration(new UserConfiguration(this));
         modelBuilder.ApplyConfiguration(new UserInvitationConfiguration(this));
+
+        modelBuilder.Entity<User>().HasQueryFilter(u => u.FirmId == CurrentFirmId);
+        modelBuilder.Entity<UserInvitation>().HasQueryFilter(i => i.FirmId == CurrentFirmId);
+        modelBuilder.Entity<Client>().HasQueryFilter(c => c.FirmId == CurrentFirmId);
+        modelBuilder.Entity<Firm>().HasQueryFilter(f => f.Id == CurrentFirmId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)

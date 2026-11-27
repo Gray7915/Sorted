@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router";
 import { useMsal } from "@azure/msal-react";
 import { ApiError, useApi } from "../api/useApi";
@@ -10,7 +10,6 @@ export default function AcceptInvite() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => sessionStorage.removeItem("inviteToken"), []);
 
   async function accept() {
     setSaving(true);
@@ -20,11 +19,13 @@ export default function AcceptInvite() {
         method: "POST",
         json: { name: accounts[0].name ?? accounts[0].username },
       });
+      sessionStorage.removeItem("inviteToken"); 
       window.location.assign("/"); // full reload so FirmGate re-fetches /api/me
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) setError("This invitation is invalid or has expired.");
-      else if (err instanceof ApiError && err.status === 409) setError("This account already exists.");
-      else setError(err instanceof Error ? err.message : "Something went wrong");
+      if (err instanceof ApiError && err.status === 404)
+        setError("This invitation is invalid or has expired.");
+      else
+        setError(err instanceof Error ? err.message : "Something went wrong");
       setSaving(false);
     }
   }

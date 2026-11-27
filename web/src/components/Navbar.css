@@ -2,11 +2,11 @@
 
 .sidebar {
     @apply fixed left-0 top-0 flex flex-col;
-    @apply h-screen w-24 bg-slate-900 p-6 text-white;
+    @apply h-screen w-24 bg-slate-900 p-3 text-white;
 }
 
 .sidebar-logo {
-    @apply mb-10 text-2xl font-bold;
+    @apply mb-10 text-center text-2xl font-bold;
 }
 
 .sidebar-nav {
@@ -14,8 +14,12 @@
 }
 
 .sidebar-link {
-    @apply flex items-center gap-3 rounded-lg px-4 py-3 text-slate-300;
+    @apply flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-3;
+    @apply text-center text-slate-300 break-words;
     @apply transition-all duration-200;
+    /* Shrinks with the sidebar: min 0.625rem, ideal 3cqw-ish, max 0.875rem */
+    font-size: clamp(0.625rem, 2.6vw, 0.875rem);
+    line-height: 1.1;
 }
 
 .sidebar-icon {

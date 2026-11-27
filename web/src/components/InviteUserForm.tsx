@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useGetToken } from "../useGetToken";
+import { ApiError, useApi } from "../api/useApi";
 
 const API = import.meta.env.VITE_API_BASE_URL as string;
 
@@ -15,8 +16,7 @@ type InvitationCreated = {
 };
 
 export function SendInvite() {
-  const getToken = useGetToken();
-
+	const api = useApi();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("Member");
 
@@ -31,25 +31,14 @@ export function SendInvite() {
     setFieldErrors({});
     setCreated(null);
     try {
-      const response = await fetch(`${API}/api/users/invitations`, {
+			// const invitation because we get something back from the api
+			// This is passed to setCreated() below 
+       const invitation = await api<InvitationCreated>("/api/users/invitations", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${await getToken()}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, role }),
+        json: { email, role },
       });
 
-      if (!response.ok) {
-        const body = await response.json().catch(() => null);
-        if (body?.errors) {
-          setFieldErrors(body.errors);
-          return;
-        }
-        throw new Error(body?.error ?? body?.title ?? `Request failed: ${response.status}`);
-      }
-
-      setCreated(await response.json());
+      setCreated(invitation);
       setEmail("");
       setRole("Member");
     } catch (err) {

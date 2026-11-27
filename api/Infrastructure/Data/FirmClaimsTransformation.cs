@@ -9,6 +9,10 @@ namespace Api.Infrastructure.Data;
 
 public class FirmClaimsTransformation : IClaimsTransformation
 {
+    public const string RoleClaimType = "role";
+
+    private record CachedUser(Guid FirmId, UserRole Role);
+
     private readonly AppDbContext _db;
     private readonly IMemoryCache _cache;
 
@@ -25,24 +29,24 @@ public class FirmClaimsTransformation : IClaimsTransformation
             !Guid.TryParse(principal.GetTenantId(), out var tid))
             return principal;
 
-        var key = $"firm:{tid}:{oid}";
+        var key = $"user:{tid}:{oid}";
 
-        if (!_cache.TryGetValue(key, out Guid firmId))
+        if (!_cache.TryGetValue(key, out CachedUser? cached) || cached is null)
         {
-            var found = await _db.Users
+            cached = await _db.Users
                 .IgnoreQueryFilters()
                 .Where(u => u.EntraTid == tid && u.EntraOid == oid && u.IsActive)
-                .Select(u => (Guid?)u.FirmId)
+                .Select(u => new CachedUser(u.FirmId, u.Role))
                 .FirstOrDefaultAsync();
 
-            if (found is null) return principal;   
+            if (cached is null) return principal;
 
-            firmId = found.Value;
-            _cache.Set(key, firmId, TimeSpan.FromMinutes(5));
+            _cache.Set(key, cached, TimeSpan.FromMinutes(5));
         }
 
         var identity = new ClaimsIdentity();
-        identity.AddClaim(new Claim(ClaimsTenantProvider.FirmIdClaimType, firmId.ToString()));
+        identity.AddClaim(new Claim(ClaimsTenantProvider.FirmIdClaimType, cached.FirmId.ToString()));
+        identity.AddClaim(new Claim(RoleClaimType, cached.Role.ToString()));
         principal.AddIdentity(identity);
         return principal;
     }

@@ -51,8 +51,11 @@ export function FirmGate({ children }: { children: ReactNode }) {
       return <p>Loading…</p>;
     case "error":
       return <pre>{state.message}</pre>;
-    case "no_firm":
+    case "no_firm": {
+      const saved = sessionStorage.getItem("inviteToken");
+      if (saved) return <Navigate to={`/accept?token=${encodeURIComponent(saved)}`} replace />;
       return <CreateFirm onDone={loadMe} />;
+    }
     case "ready":
       return <MeContext.Provider value={state.me}>{children}</MeContext.Provider>;
   }

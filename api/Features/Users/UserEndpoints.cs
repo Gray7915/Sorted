@@ -22,7 +22,7 @@ public static class UserEndpoints
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
         // TODO: restrict everything in this group to admins once authentication exists.
-        var group = app.MapGroup("/api/users").WithTags("Users").RequireAuthorization("HasFirm");
+        var group = app.MapGroup("/api/users").WithTags("Users").RequireAuthorization("HasFirm").RequireAuthorization("Admin");
 
         group.MapGet("/", async (AppDbContext db) =>
             await db.Users
@@ -128,9 +128,11 @@ public static class UserEndpoints
             if (invitation is null || invitation.AcceptedUtc is not null || invitation.ExpiresUtc < DateTime.UtcNow)
                 return Results.NotFound();
 
-            if (await db.Users.IgnoreQueryFilters().AnyAsync(u =>
-                    (u.EntraTid == tid && u.EntraOid == oid) || u.Email == invitation.Email))
-                return Results.Conflict(new { error = "This account already exists." });
+            if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.EntraTid == tid && u.EntraOid == oid))
+                return Results.Conflict(new { error = "You're already signed up with this Microsoft account." });
+
+            if (await db.Users.IgnoreQueryFilters().AnyAsync(u => u.Email == invitation.Email))
+                return Results.Conflict(new { error = "A user with the invited email already exists." });
 
             var user = new User
             {

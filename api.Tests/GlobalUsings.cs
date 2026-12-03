@@ -1,0 +1,14 @@
+global using System.Net;
+global using System.Net.Http.Json;
+global using System.Text.Json;
+global using System.Text.Json.Serialization;
+global using Microsoft.AspNetCore.Hosting;
+global using Microsoft.AspNetCore.Mvc.Testing;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.DependencyInjection;
+global using Xunit;
+global using AwesomeAssertions;
+global using Api.Features.Firms;
+global using Api.Features.Users;
+global using Api.Infrastructure.Data;
+global using Api.Tests.Infrastructure;

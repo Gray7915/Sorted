@@ -1,0 +1,1 @@
+public enum WorkTaskStatus { NotStarted, InProgress, Stalled, Done }

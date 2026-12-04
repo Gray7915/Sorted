@@ -43,7 +43,6 @@ public class InvitationEndpointTests(ApiFactory factory) : IntegrationTestBase(f
         res.StatusCode.Should().Be(HttpStatusCode.OK);
         (await res.Content.ReadFromJsonAsync<UserDto>(J))!.Role.Should().Be(NonAdmin);
 
-        // Token is single use
         var again = await newcomer.PostAsJsonAsync($"/api/invitations/{created.Token}/accept",
             new AcceptInvitationRequest("New Person"), J);
         again.StatusCode.Should().BeOneOf(HttpStatusCode.NotFound, HttpStatusCode.Conflict);

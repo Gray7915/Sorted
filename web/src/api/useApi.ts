@@ -1,3 +1,12 @@
+/*
+This file centralises five responsibilities
+1. Authenticate API requests using Microsoft access tokens
+2. Send HTTP requests to the backend
+3. Handle JSON request and responde data
+4. Handle API errors consistently
+5. Provide a reusable function that other reaction components can call.
+
+*/
 import { useCallback } from "react";
 import { useMsal } from "@azure/msal-react";
 import { InteractionRequiredAuthError } from "@azure/msal-browser";

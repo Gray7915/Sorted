@@ -1,4 +1,4 @@
-namespace Api.Features.TaskItem;
+namespace Api.Features.Tasks;
 
 public enum TaskPriority
 {

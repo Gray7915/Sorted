@@ -1,1 +1,1 @@
-public enum WorkTaskStatus { NotStarted, InProgress, Stalled, Done }
+public enum TaskItemStatus { NotStarted, InProgress, Stalled, Done }

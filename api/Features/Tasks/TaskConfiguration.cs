@@ -9,6 +9,8 @@ namespace Api.Features.Tasks;
 
 public class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
 {
+	private readonly AppDbContext _db;
+	public TaskItemConfiguration(AppDbContext db) => _db = db;
 	public void Configure(EntityTypeBuilder<TaskItem> builder)
 	{
 		builder.ToTable("Tasks");
@@ -22,6 +24,7 @@ public class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
 		builder.HasIndex(t => new { t.FirmId, t.MatterId });
 		builder.HasIndex(t => new { t.FirmId, t.AssignedUserId, t.Status });
 
+		builder.HasQueryFilter(t => t.FirmId == _db.CurrentFirmId);
 		builder.HasOne<Matter>().WithMany()
 			.HasForeignKey(t => new { t.FirmId, t.MatterId })
 			.HasPrincipalKey(m => new { m.FirmId, m.Id })

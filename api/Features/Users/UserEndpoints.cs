@@ -21,7 +21,6 @@ public static class UserEndpoints
 {
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        // TODO: restrict everything in this group to admins once authentication exists.
         var group = app.MapGroup("/api/users").WithTags("Users").RequireAuthorization("HasFirm").RequireAuthorization("Admin");
 
         group.MapGet("/", async (AppDbContext db) =>

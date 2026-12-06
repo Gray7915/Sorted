@@ -1,5 +1,7 @@
 using Api.Features.Clients;
 using Api.Features.Firms;
+using Api.Features.Matters;
+using Api.Features.Tasks;
 using Api.Features.Users;
 using Api.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication;
@@ -48,6 +50,8 @@ app.MapFirmEndpoints();
 app.MapUserEndpoints();
 app.MapGoogleEndpoints();
 app.MapGmailEndpoints();
+app.MapMatterEndpoints();
+app.MapTaskEndpoints();
 
 app.MapGet("/api/me", async (ClaimsPrincipal principal, UserService users) =>
 {

@@ -149,7 +149,7 @@ namespace api.Migrations
                     b.HasIndex("FirmId", "MatterReference")
                         .IsUnique();
 
-                    b.ToTable("Matter");
+                    b.ToTable("Matters");
                 });
 
             modelBuilder.Entity("Api.Features.Matters.UserToMatter", b =>
@@ -203,24 +203,38 @@ namespace api.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsArchived")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid>("MatterId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("Priority")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tasks");
+                    b.HasIndex("FirmId", "CreatedByUserId");
+
+                    b.HasIndex("FirmId", "MatterId");
+
+                    b.HasIndex("FirmId", "AssignedUserId", "Status");
+
+                    b.ToTable("Tasks", (string)null);
                 });
 
             modelBuilder.Entity("Api.Features.Users.User", b =>
@@ -374,6 +388,35 @@ namespace api.Migrations
                     b.HasOne("Api.Features.Users.User", null)
                         .WithMany()
                         .HasForeignKey("FirmId", "UserId")
+                        .HasPrincipalKey("FirmId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Features.Tasks.TaskItem", b =>
+                {
+                    b.HasOne("Api.Features.Firms.Firm", null)
+                        .WithMany()
+                        .HasForeignKey("FirmId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Api.Features.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("FirmId", "AssignedUserId")
+                        .HasPrincipalKey("FirmId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Api.Features.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("FirmId", "CreatedByUserId")
+                        .HasPrincipalKey("FirmId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Api.Features.Matters.Matter", null)
+                        .WithMany()
+                        .HasForeignKey("FirmId", "MatterId")
                         .HasPrincipalKey("FirmId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

@@ -23,7 +23,10 @@ public class AppDbContext : DbContext
     public DbSet<Firm> Firms => Set<Firm>();
     public DbSet<User> Users => Set<User>();
     public DbSet<UserInvitation> UserInvitations => Set<UserInvitation>();
+    public DbSet<Matter> Matters => Set<Matter>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
+    public DbSet<UserToMatter> UserToMatter => Set<UserToMatter>();
+    public DbSet<ClientToMatter> ClientToMatter => Set<ClientToMatter>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -35,12 +38,14 @@ public class AppDbContext : DbContext
         modelBuilder.ApplyConfiguration(new MatterConfiguration(this));
         modelBuilder.ApplyConfiguration(new ClientToMatterConfiguration());
         modelBuilder.ApplyConfiguration(new UserToMatterConfiguration());
-
+        modelBuilder.ApplyConfiguration(new TaskItemConfiguration(this));
 
         modelBuilder.Entity<User>().HasQueryFilter(u => u.FirmId == CurrentFirmId);
         modelBuilder.Entity<UserInvitation>().HasQueryFilter(i => i.FirmId == CurrentFirmId);
         modelBuilder.Entity<Client>().HasQueryFilter(c => c.FirmId == CurrentFirmId);
         modelBuilder.Entity<Firm>().HasQueryFilter(f => f.Id == CurrentFirmId);
+        modelBuilder.Entity<Matter>().HasQueryFilter(m => m.FirmId == CurrentFirmId);
+        modelBuilder.Entity<TaskItem>().HasQueryFilter(t => t.FirmId == CurrentFirmId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)

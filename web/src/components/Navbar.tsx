@@ -1,38 +1,30 @@
-import { NavLink } from 'react-router'
-import emailIcon from "../assets/emailIconWhite.svg"
-import calendarIcon from "../assets/CalendarBlack.svg"
-import "./Navbar.css"
+import { NavLink } from "react-router";
 import { useMe } from "../auth/FirmGate";
-
+import { appRoutes } from "../routes";
+import "./Navbar.css";
 
 export default function Navbar() {
 	const me = useMe();
-	const navLinks = [
-		{ name: "dashboard", path: "/" },
-		{ name: "", path: "/calendar", icon: calendarIcon },
-		{ name: "", path: "/email", icon: emailIcon },
-		...(me.role === "Admin" ? [{ name: "Team", path: "/team" }] : []),
-	];
+
+	const navLinks = appRoutes.filter(
+		(r) => r.nav && (!r.adminOnly || me.role === "Admin")
+	);
 
 	return (
 		<aside className="sidebar">
 			<nav className="sidebar-nav">
-				{navLinks.map((link) => (
+				{navLinks.map(({ path, nav }) => (
 					<NavLink
-						key={link.path}
-						to={link.path}
-						end={link.path === "/"}
-						className={({ isActive }) =>
-							`sidebar-link ${isActive ? "active" : ""}`
-						}
+						key={path}
+						to={path}
+						end={path === "/"}
+						className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
 					>
-						{link.icon && (
-							<img src={link.icon} alt="" className="sidebar-icon" />
-						)}
-						{link.name}
+						{nav.icon && <img src={nav.icon} alt={nav.label ?? ""} className="sidebar-icon" />}
+						{nav.label}
 					</NavLink>
 				))}
 			</nav>
 		</aside>
-	)
+	);
 }

@@ -4,6 +4,7 @@ import Dashboard from "./pages/DashboardPage";
 import CalendarPage from "./pages/CalendarPage";
 import EmailPage from "./pages/EmailPage";
 import TeamPage from "./pages/TeamPage";
+import MatterPage from "./pages/MatterPage";
 import { TaskList } from "./components/TaskDisplay";
 
 export const appRoutes = [
@@ -12,4 +13,5 @@ export const appRoutes = [
 	{ path: "/email", element: <EmailPage />, nav: { icon: emailIcon } },
 	{ path: "/tasks", element: <TaskList />, nav: { label: "Tasks" } },
 	{ path: "/team", element: <TeamPage />, nav: { label: "Team" }, adminOnly: true },
+	{path: "/matters", element: <MatterPage/>, nav: {label: "Matters"}},
 ];

@@ -1,0 +1,47 @@
+// Option one
+colors: {
+ 'text': '#0c0407',
+ 'background': '#fcf7f8',
+ 'primary': '#bd497b',
+ 'secondary': '#dbb19c',
+ 'accent': '#cca970',
+},
+
+// Option two
+colors: {
+ 'text': '#0a0704',
+ 'background': '#fcf9f6',
+ 'primary': '#ee8d17',
+ 'secondary': '#ecbd82',
+ 'accent': '#efac5b',
+},
+
+// Option Three 
+colors: {
+ 'text': '#1b130a',
+ 'background': '#faf6f2',
+ 'primary': '#ee8d17',
+ 'secondary': '#9fd9b5',
+ 'accent': '#7ec9cc',
+},
+
+
+// Option Four
+colors: {
+ 'text': '#180e01',
+ 'background': '#fef6ec',
+ 'primary': '#ee8d17',
+ 'secondary': '#6dc5f8',
+ 'accent': '#8566c2',
+},
+
+// Option Five 
+colors: {
+ 'text': '#1a1005',
+ 'background': '#fcf6ee',
+ 'primary': '#eda012',
+ 'secondary': '#0e2eaf',
+ 'accent': '#43a8d0',
+},
+
+

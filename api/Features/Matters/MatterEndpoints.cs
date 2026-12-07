@@ -111,16 +111,16 @@ public static class MatterEndpoints
     private static async Task<Results<Ok<List<MatterListDto>>, BadRequest<string>>> GetMatters(AppDbContext db)
     {
         var matters = await db.Matters
-         .Select(matter => new MatterListDto(
-             matter.Id,
-             matter.MatterReference,
-             matter.Name,
-             matter.IsArchived
-         ))
+        .Select(matter => new MatterListDto(
+            matter.Id,
+            matter.MatterReference,
+            matter.Name,
+            matter.IsArchived
+        ))
          .ToListAsync();
 
         return TypedResults.Ok(matters);
     }
 
-    
+
 }

@@ -3,16 +3,18 @@ import { Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import { useIsAuthenticated, useMsal } from "@azure/msal-react";
 import Navbar from "./components/Navbar";
 import { apiScopes } from "./auth/authConfig";
-import AcceptInvite from "./pages/AcceptInvitePage";
+import AcceptInvite from "./features/firm/AcceptInvitePage";
 import { AdminOnly, FirmGate } from "./auth/FirmGate";
 import { appRoutes } from "./routes";
 
 function Layout() {
 	return (
-		<div className="app">
+		<div className="app-layout">
 			<Navbar />
-			<main>
-				<Outlet />
+			<main className="app-main">
+				<div className="page-container">
+					<Outlet />
+				</div>
 			</main>
 		</div>
 	);

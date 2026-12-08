@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Navigate } from "react-router";
 import { InteractionRequiredAuthError } from "@azure/msal-browser";
 import { ApiError, useApi } from "../api/useApi";
-import { CreateFirm } from "../components/CreateFirm";
+import { CreateFirm } from "../features/firm/components/CreateFirm";
 
 export type Me = { id: string; name: string; email: string; role: "Admin" | "Member" };
 

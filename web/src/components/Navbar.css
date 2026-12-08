@@ -1,35 +1,81 @@
-@reference "tailwindcss";
+/* Navbar styles. Uses the palette and --sidebar-width from :root in index.css. */
 
 .sidebar {
-    @apply fixed left-0 top-0 flex flex-col;
-    @apply h-screen w-24 bg-slate-900 p-3 text-white;
+  position: fixed;
+  inset: 0 auto 0 0; /* top, right, bottom, left */
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  height: 100svh;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--text);
+  color: var(--background);
 }
 
 .sidebar-logo {
-    @apply mb-10 text-center text-2xl font-bold;
+  margin-bottom: 2.5rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
 }
 
 .sidebar-nav {
-    @apply flex flex-col gap-3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .sidebar-link {
-    @apply flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-3;
-    @apply text-center text-slate-300 break-words;
-    @apply transition-all duration-200;
-    /* Shrinks with the sidebar: min 0.625rem, ideal 3cqw-ish, max 0.875rem */
-    font-size: clamp(0.625rem, 2.6vw, 0.875rem);
-    line-height: 1.1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  color: color-mix(in srgb, var(--background) 70%, transparent);
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .sidebar-icon {
-    @apply block h-7 w-7 shrink-0;
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  /* Forces image icons (any colour variant) to match the link's text colour */
+  
+  opacity: 0.7;
+  transition: opacity 0.2s, filter 0.2s;
 }
 
 .sidebar-link:hover {
-    @apply bg-slate-800 text-white;
+  background: color-mix(in srgb, var(--background) 12%, transparent);
+  color: var(--background);
+}
+
+.sidebar-link:hover .sidebar-icon {
+  opacity: 1;
+}
+
+.sidebar-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .sidebar-link.active {
-    @apply bg-sky-500 text-white;
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sidebar-link.active .sidebar-icon {
+  opacity: 1;
 }

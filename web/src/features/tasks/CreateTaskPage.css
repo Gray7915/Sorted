@@ -1,0 +1,83 @@
+/* Form styles for CreateTaskPage. Uses the palette from :root in index.css. */
+
+.create-task {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(16px, 3vw, 28px);
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.create-task__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.create-task__field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.create-task__optional {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.create-task__field input,
+.create-task__field select,
+.create-task__field textarea {
+  font: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 6px;
+}
+
+.create-task__field textarea {
+  resize: vertical;
+}
+
+.create-task__field input:focus,
+.create-task__field select:focus,
+.create-task__field textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.create-task__field input:disabled,
+.create-task__field select:disabled,
+.create-task__field textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Two fields side by side, stacking automatically on narrow screens */
+.create-task__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.create-task__hint {
+  font-size: 0.8rem;
+}
+.create-task__hint--error {
+  color: #b3261e;
+}
+
+.create-task__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 6px;
+}

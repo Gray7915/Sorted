@@ -1,0 +1,98 @@
+/* Uses the palette from :root in index.css. Button styles come from Tasks.css. */
+
+.assignee-btn {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assignee-dialog {
+  width: min(420px, 92vw);
+  padding: 0; /* keeps backdrop-click detection simple */
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+.assignee-dialog::backdrop {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.assignee-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.assignee-dialog__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.assignee-dialog__search {
+  font: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 6px;
+}
+.assignee-dialog__search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.assignee-dialog__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assignee-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.assignee-option:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--background));
+}
+.assignee-option:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 1px;
+}
+.assignee-option--selected {
+  background: color-mix(in srgb, var(--primary) 25%, var(--background));
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.assignee-option__email {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+}
+
+.assignee-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+}

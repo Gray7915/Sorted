@@ -20,8 +20,8 @@ export default function Navbar() {
 						end={path === "/"}
 						className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
 					>
-						{nav.icon && <img src={nav.icon} alt={nav.label ?? ""} className="sidebar-icon" />}
-						{nav.label}
+						{nav?.icon && <img src={nav.icon} alt={nav.label ?? ""} className="sidebar-icon" />}
+						{nav?.label}
 					</NavLink>
 				))}
 			</nav>

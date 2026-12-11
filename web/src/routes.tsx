@@ -1,5 +1,5 @@
 import calendarIcon from "./assets/CalendarBlack.svg";
-import emailIcon from "./assets/emailIconWhite.svg";
+import emailIcon from "./assets/emailIconBlack.svg";
 import Dashboard from "./features/dashboard/DashboardPage";
 import CalendarPage from "./features/calendar/CalendarPage";
 import EmailPage from "./features/email/EmailPage";

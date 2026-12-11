@@ -2,16 +2,20 @@
 
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0; /* top, right, bottom, left */
+  top: 12px;
+  bottom: 12px;
+  left: 12px;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  width: var(--sidebar-width);
-  height: 100svh;
+  width: calc(var(--sidebar-width) - 12px);
   padding: 12px;
   overflow-y: auto;
-  background: var(--text);
-  color: var(--background);
+  color: var(--text);
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .sidebar-logo {
@@ -41,24 +45,24 @@
   font-size: 0.75rem;
   line-height: 1.1;
   overflow-wrap: anywhere;
-  color: color-mix(in srgb, var(--background) 70%, transparent);
+  color: color-mix(in srgb, var(--text) 70%, transparent);
   transition: background-color 0.2s, color 0.2s;
 }
 
 .sidebar-icon {
   display: block;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   flex-shrink: 0;
   /* Forces image icons (any colour variant) to match the link's text colour */
-  
+
   opacity: 0.7;
   transition: opacity 0.2s, filter 0.2s;
 }
 
 .sidebar-link:hover {
-  background: color-mix(in srgb, var(--background) 12%, transparent);
-  color: var(--background);
+  background: color-mix(in srgb, var(--accent) 15%, #fff);
+  color: var(--text);
 }
 
 .sidebar-link:hover .sidebar-icon {

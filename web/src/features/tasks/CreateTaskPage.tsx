@@ -12,7 +12,9 @@ import "./CreateTaskPage.css";
 // Assumed shape of GET /api/matters. Adjust the fields to match your matters endpoint.
 interface MatterOption {
 	id: string;
-	title: string;
+	matterReference: string;
+	name: string;
+	isArchived: boolean;
 }
 
 export function CreateTaskPage() {
@@ -107,11 +109,13 @@ export function CreateTaskPage() {
 						<option value="">
 							{mattersLoading ? "Loading matters…" : "Select a matter"}
 						</option>
-						{matters.map((m) => (
-							<option key={m.id} value={m.id}>
-								{m.title}
-							</option>
-						))}
+						{matters
+							.filter((m) => !m.isArchived)
+							.map((m) => (
+								<option key={m.id} value={m.id}>
+									{m.matterReference}: {m.name}
+								</option>
+							))}
 					</select>
 					{mattersError && (
 						<span className="create-task__hint create-task__hint--error">{mattersError}</span>

@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, useApi } from "../../../api/useApi";
+import type { MatterDto } from "../types";
 
 // Matches MatterListDto from GET /api/matters
-export interface MatterListDto {
-	id: string;
-	matterReference: string;
-	name: string;
-	isArchived: boolean;
-}
+
 
 export function useMatters() {
 	const api = useApi();
 
-	const [matters, setMatters] = useState<MatterListDto[]>([]);
+	const [matters, setMatters] = useState<MatterDto[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +21,7 @@ export function useMatters() {
 		setError(null);
 
 		try {
-			const data = await api<MatterListDto[]>("/api/matters");
+			const data = await api<MatterDto[]>("/api/matters");
 			if (id !== requestId.current) return; // stale response
 			setMatters(data);
 		} catch (err) {

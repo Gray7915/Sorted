@@ -8,7 +8,6 @@ import MatterPage from "./features/matters/MatterPage";
 import { CreateMatterPage } from "./features/matters/CreateMatterPage";
 import { TasksPage } from "./features/tasks/TasksPage";
 import { CreateTaskPage } from "./features/tasks/CreateTaskPage";
-
 export const appRoutes = [
 	{ path: "/", element: <Dashboard />, nav: { label: "Dashboard" } },
 	{ path: "/calendar", element: <CalendarPage />, nav: { icon: calendarIcon } },

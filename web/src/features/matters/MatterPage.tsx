@@ -3,10 +3,16 @@ import { MatterList } from "./components/MatterList";
 import { useApi } from "../../api/useApi";
 import { useMatters } from "../matters/hooks/useMatters";
 import "../../index.css"
+import { useState } from "react";
+import { EditMatterPage } from "./EditMatterPage";
+
 export default function MatterPage() {
 	const navigate = useNavigate();
 	const { matters, loading: mattersLoading, error: mattersError } = useMatters();
 	const api = useApi();
+
+	const [showEditMatter, setShowEditMatter] = useState(false);
+	const [selectedId, setSelectedId] = useState<string | null>(null);
 
 	return (
 		<div className="flex flex-col flex-1 p-8">
@@ -16,7 +22,7 @@ export default function MatterPage() {
 					Matters
 				</h1>
 
-				<button onClick={() => navigate("/matters/create")} className="button">
+				<button onClick={() => navigate("/matters/create")} className="task-btn task-btn--primary">
 					Create Matter
 				</button>
 			</div>
@@ -24,7 +30,16 @@ export default function MatterPage() {
 			<MatterList
 				matters={matters}
 				loading={mattersLoading}
-				error={mattersError}/>
+				error={mattersError} />
+
+			{selectedId && (
+				<EditMatterPage
+					matterId={selectedId}
+					onClose={() => setShowEditMatter(false)}
+					onSaved={() => {
+						setShowEditMatter(false);
+					}} />
+			)}
 
 		</div>
 	);

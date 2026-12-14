@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
 import { ApiError, useApi } from "../../api/useApi";
 import { PRIORITIES } from "./types";
 import type { TaskDto, TaskPriority } from "./types";
@@ -8,8 +8,8 @@ import { useMe } from "../../auth/FirmGate";
 import { AssigneePicker } from "./components/AssigneePicker";
 import "./Tasks.css";
 import "./CreateTaskPage.css";
+import "./EditTaskDialog.css";
 
-// Assumed shape of GET /api/matters. Adjust the fields to match your matters endpoint.
 interface MatterOption {
 	id: string;
 	matterReference: string;
@@ -17,29 +17,38 @@ interface MatterOption {
 	isArchived: boolean;
 }
 
-export function CreateTaskPage() {
-	const api = useApi();
-	const navigate = useNavigate();
-	const [searchParams] = useSearchParams();
+interface CreateTaskDialogProps {
+	onClose: () => void;
+	onSaved: () => void;
+	initialMatterId?: string;
+}
 
-	const me = useMe();
-	const isAdmin = me.role === "Admin";
+export function CreateTaskDialog({
+	onClose,
+	onSaved,
+	initialMatterId = "",
+}: CreateTaskDialogProps) {
+	const api = useApi();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const pressedBackdrop = useRef(false);
+
+	const isAdmin = useMe().role === "Admin";
 
 	const [matters, setMatters] = useState<MatterOption[]>([]);
 	const [mattersLoading, setMattersLoading] = useState(true);
 	const [mattersError, setMattersError] = useState<string | null>(null);
 
-	// /tasks/create?matterId=... pre-selects the matter (handy from a matter page)
-	const [matterId, setMatterId] = useState(searchParams.get("matterId") ?? "");
+	const [matterId, setMatterId] = useState(initialMatterId);
 	const [assignedUserId, setAssignedUserId] = useState<string | null>(null);
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState("");
 	const [priority, setPriority] = useState<TaskPriority>("Medium");
-	const [dueDate, setDueDate] = useState(""); // "YYYY-MM-DD" from <input type="date">
+	const [dueDate, setDueDate] = useState("");
 
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	// Load available matters
 	useEffect(() => {
 		let cancelled = false;
 
@@ -49,7 +58,11 @@ export function CreateTaskPage() {
 				if (!cancelled) setMatters(data);
 			} catch (err) {
 				if (!cancelled) {
-					setMattersError(err instanceof ApiError ? err.message : "Failed to load matters.");
+					setMattersError(
+						err instanceof ApiError
+							? err.message
+							: "Failed to load matters."
+					);
 				}
 			} finally {
 				if (!cancelled) setMattersLoading(false);
@@ -61,10 +74,19 @@ export function CreateTaskPage() {
 		};
 	}, [api]);
 
+	// Open modal
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		dialog?.showModal();
+
+		return () => dialog?.close();
+	}, []);
+
 	async function handleSubmit(e: FormEvent) {
 		e.preventDefault();
 
 		const trimmedTitle = title.trim();
+
 		if (!matterId) return setError("Please choose a matter.");
 		if (!trimmedTitle) return setError("Title is required.");
 
@@ -83,20 +105,44 @@ export function CreateTaskPage() {
 					dueDate: dueDate || null,
 				},
 			});
-			navigate("/tasks");
+
+			onSaved();
+			onClose();
 		} catch (err) {
-			setError(err instanceof ApiError ? err.message : "Failed to create task.");
+			setError(
+				err instanceof ApiError
+					? err.message
+					: "Failed to create task."
+			);
 			setSubmitting(false);
 		}
 	}
 
 	return (
-		<div className="tasks-page">
-			<div className="tasks-page__header">
-				<h2 className="title">Create Task</h2>
-			</div>
-
+		<dialog
+			ref={dialogRef}
+			className="edit-task-dialog"
+			aria-label="Create task"
+			onMouseDown={(e) => {
+				pressedBackdrop.current = e.target === e.currentTarget;
+			}}
+			onClick={(e) => {
+				if (
+					pressedBackdrop.current &&
+					e.target === e.currentTarget &&
+					!submitting
+				) {
+					onClose();
+				}
+			}}
+			onCancel={(e) => {
+				e.preventDefault();
+				if (!submitting) onClose();
+			}}
+		>
 			<form className="create-task" onSubmit={handleSubmit} noValidate>
+				<h2 className="title">Create Task</h2>
+
 				<div className="create-task__field">
 					<label htmlFor="task-matter">Matter</label>
 					<select
@@ -107,8 +153,11 @@ export function CreateTaskPage() {
 						required
 					>
 						<option value="">
-							{mattersLoading ? "Loading matters…" : "Select a matter"}
+							{mattersLoading
+								? "Loading matters…"
+								: "Select a matter"}
 						</option>
+
 						{matters
 							.filter((m) => !m.isArchived)
 							.map((m) => (
@@ -117,8 +166,11 @@ export function CreateTaskPage() {
 								</option>
 							))}
 					</select>
+
 					{mattersError && (
-						<span className="create-task__hint create-task__hint--error">{mattersError}</span>
+						<span className="create-task__hint create-task__hint--error">
+							{mattersError}
+						</span>
 					)}
 				</div>
 
@@ -145,7 +197,8 @@ export function CreateTaskPage() {
 
 				<div className="create-task__field">
 					<label htmlFor="task-description">
-						Description <span className="create-task__optional">(optional)</span>
+						Description{" "}
+						<span className="create-task__optional">(optional)</span>
 					</label>
 					<textarea
 						id="task-description"
@@ -162,7 +215,9 @@ export function CreateTaskPage() {
 						<select
 							id="task-priority"
 							value={priority}
-							onChange={(e) => setPriority(e.target.value as TaskPriority)}
+							onChange={(e) =>
+								setPriority(e.target.value as TaskPriority)
+							}
 							disabled={submitting}
 						>
 							{PRIORITIES.map((p) => (
@@ -175,7 +230,8 @@ export function CreateTaskPage() {
 
 					<div className="create-task__field">
 						<label htmlFor="task-due">
-							Due date <span className="create-task__optional">(optional)</span>
+							Due date{" "}
+							<span className="create-task__optional">(optional)</span>
 						</label>
 						<input
 							id="task-due"
@@ -197,16 +253,21 @@ export function CreateTaskPage() {
 					<button
 						type="button"
 						className="task-btn task-btn--ghost"
-						onClick={() => navigate("/tasks")}
+						onClick={onClose}
 						disabled={submitting}
 					>
 						Cancel
 					</button>
-					<button type="submit" className="task-btn task-btn--primary" disabled={submitting}>
+
+					<button
+						type="submit"
+						className="task-btn task-btn--primary"
+						disabled={submitting || mattersLoading}
+					>
 						{submitting ? "Creating…" : "Create Task"}
 					</button>
 				</div>
 			</form>
-		</div>
+		</dialog>
 	);
 }

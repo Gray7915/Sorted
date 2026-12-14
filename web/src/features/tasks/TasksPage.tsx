@@ -6,6 +6,7 @@ import { useTasks } from "./hooks/useTasks";
 import type { SortMode, TaskPriority } from "./types";
 import { sortByPriority } from "./utils";
 import { EditTaskDialog } from "./EditTaskDialog";
+import { CreateTaskDialog } from "./CreateTaskDialog";
 import { useApi } from "../../api/useApi";
 import type { TaskStatus } from "./types";
 import "./Tasks.css";
@@ -25,7 +26,7 @@ export function TasksPage() {
 		return sortByPriority(inMatter, sortMode);
 	}, [tasks, matterId, sortMode]);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
-
+	const [showCreateDialog, setShowCreateDialog] = useState(false);
 	const api = useApi();
 	const [statusError, setStatusError] = useState<string | null>(null);
 
@@ -36,7 +37,7 @@ export function TasksPage() {
 				<button
 					type="button"
 					className="task-btn task-btn--primary"
-					onClick={() => navigate("/tasks/create")}
+					onClick={() => setShowCreateDialog(true)}
 				>
 					Create Task
 				</button>
@@ -69,6 +70,16 @@ export function TasksPage() {
 					taskId={selectedId}
 					onClose={() => setSelectedId(null)}
 					onSaved={reload}
+				/>
+			)}
+
+			{showCreateDialog && (
+				<CreateTaskDialog
+					onClose={() => setShowCreateDialog(false)}
+					onSaved={() => {
+						setShowCreateDialog(false);
+						reload();
+					}}
 				/>
 			)}
 		</div>

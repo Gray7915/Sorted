@@ -1,5 +1,4 @@
 export type TaskPriority = "Low" | "Medium" | "High" | "Urgent";
-export type TaskItemStatus = "Todo" | "InProgress" | "Done";
 export type SortMode = "none" | "priorityDesc" | "priorityAsc";
 
 export interface TaskDto {
@@ -9,7 +8,7 @@ export interface TaskDto {
   createdByUserId: string;
   title: string;
   description: string | null;
-  status: TaskItemStatus;
+  status: TaskStatus;
   priority: TaskPriority;
   dueDate: string | null;
   completedAt: string | null;
@@ -32,8 +31,10 @@ export const PRIORITY_RANK: Record<TaskPriority, number> = {
   Urgent: 3,
 };
 
-export const STATUS_LABEL: Record<TaskItemStatus, string> = {
-  Todo: "To do",
+export type TaskStatus = "NotStarted" | "InProgress" | "Stalled" | "Done";
+export const STATUS_LABEL: Record<TaskStatus, string> = {
+  NotStarted: "Not started",
   InProgress: "In progress",
+  Stalled: "Stalled",
   Done: "Done",
 };

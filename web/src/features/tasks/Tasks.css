@@ -22,23 +22,28 @@
   cursor: pointer;
   transition: filter 0.15s, background-color 0.15s;
 }
+
 .task-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
 .task-btn--primary {
   background: var(--primary);
   color: var(--text);
   font-weight: 600;
 }
+
 .task-btn--primary:hover:not(:disabled) {
   filter: brightness(0.95);
 }
+
 .task-btn--ghost {
   background: transparent;
   color: var(--secondary);
   border-color: var(--secondary);
 }
+
 .task-btn--ghost:hover:not(:disabled) {
   background: var(--secondary);
   color: var(--background);
@@ -56,12 +61,14 @@
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   border-radius: 8px;
 }
+
 .task-filters__field {
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 0.9rem;
 }
+
 .task-filters select {
   font: inherit;
   padding: 3px 6px;
@@ -70,6 +77,7 @@
   background: var(--background);
   color: var(--text);
 }
+
 .task-filters input[type="checkbox"] {
   accent-color: var(--secondary);
 }
@@ -96,18 +104,22 @@
   border-left: 4px solid var(--primary);
   border-radius: 8px;
 }
+
 .task-item--clickable {
   cursor: pointer;
 }
+
 .task-item--clickable:hover {
   border-color: var(--accent);
   border-left-color: var(--secondary);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 10%, transparent);
 }
+
 .task-item--clickable:focus-visible {
   outline: 2px solid var(--secondary);
   outline-offset: 2px;
 }
+
 .task-item--archived {
   opacity: 0.6;
   border-left-color: color-mix(in srgb, var(--text) 30%, transparent);
@@ -119,16 +131,19 @@
   gap: 2px;
   min-width: 0;
 }
+
 .task-item__title {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .task-item__due {
   font-size: 0.85rem;
   color: color-mix(in srgb, var(--text) 65%, transparent);
 }
+
 .task-item__due--overdue {
   color: #b3261e;
   font-weight: 600;
@@ -153,38 +168,46 @@
 
 /* Priority */
 .task-badge--priority-low {
-  background: color-mix(in srgb, var(--accent) 20%, var(--background));
-  color: var(--text);
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--low-priority) 20%, var(--background));
+  color: #000;
+  border-color: var(--low-priority);
 }
+
 .task-badge--priority-medium {
-  background: color-mix(in srgb, var(--secondary) 12%, var(--background));
-  color: var(--secondary);
-  border-color: var(--secondary);
+  background: color-mix(in srgb, var(--medium-priority) 20%, var(--background));
+  color: #000;
+  border-color: var(--medium-priority);
 }
+
 .task-badge--priority-high {
-  background: var(--primary);
-  color: var(--text);
+  background: color-mix(in srgb, var(--high-priority) 20%, var(--background));
+  color: #000;
+  border-color: var(--high-priority);
 }
+
 .task-badge--priority-urgent {
-  background: #b3261e;
-  color: #fff;
+  background: color-mix(in srgb, var(--urgent-priority) 20%, var(--background));
+  color: #000;
+  border-color: var(--urgent-priority);
 }
 
 /* Status */
 .task-badge--status-todo {
-  background: transparent;
+  background: var(--background);
   color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 40%, transparent);
+  border-color: color-mix(in srgb, var(--text) 40%, var(--background));
 }
+
 .task-badge--status-inprogress {
   background: var(--secondary);
   color: var(--background);
 }
+
 .task-badge--status-done {
   background: var(--accent);
   color: var(--text);
 }
+
 .task-badge--archived {
   background: color-mix(in srgb, var(--text) 12%, var(--background));
   color: var(--text);
@@ -195,6 +218,7 @@
   padding: 16px 0;
   color: color-mix(in srgb, var(--text) 70%, transparent);
 }
+
 .task-message--error {
   color: #b3261e;
 }

@@ -7,6 +7,11 @@
   --secondary: #0e2eaf;
   --accent: #43a8d0;
   --sidebar-width: 7rem;
+
+  --low-priority: #2edf0a;
+  --medium-priority: #dbdf0a;
+  --high-priority: #df7c0a;
+  --urgent-priority: #df2a0a;
 }
 
 @theme {
@@ -15,6 +20,11 @@
   --color-accent: var(--accent);
   --color-background: var(--background);
   --color-text: var(--text);
+
+  --color-low-priority: var(--low-priority);
+  --color-medium-priority: var(--medium-priority);
+  --color-high-priority: var(--high-priority);
+  --color-urgent-priority: var(--urgent-priority);
 }
 
 /* ---------- Base ---------- */
@@ -87,4 +97,4 @@ h2 {
 .title {
   color: var(--text);
   margin-right: auto;
-}   
+}

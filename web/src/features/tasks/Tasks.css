@@ -199,13 +199,15 @@
 }
 
 .task-badge--status-inprogress {
-  background: var(--secondary);
-  color: var(--background);
+  background: var(--background);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 40%, var(--background));
 }
 
 .task-badge--status-done {
-  background: var(--accent);
+  background: var(--background);
   color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 40%, var(--background));
 }
 
 .task-badge--archived {

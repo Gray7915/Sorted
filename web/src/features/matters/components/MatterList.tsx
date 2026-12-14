@@ -17,7 +17,7 @@ export function MatterList({
 }: MatterListProps) {
 	if (error) return <p className="task-message task-message--error">{error}</p>;
 	if (loading && matters.length === 0) return <p className="task-message">Loading…</p>;
-	if (!loading && matters.length === 0) return <p className="task-message">No tasks found.</p>;
+	if (!loading && matters.length === 0) return <p className="task-message">No matters found.</p>;
 
 	return (
 		<ul className="task-list">

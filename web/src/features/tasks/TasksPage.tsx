@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
 import { TaskFilters } from "./components/TaskFilters";
 import { TaskList } from "./components/TaskList";
 import { useTasks } from "./hooks/useTasks";
@@ -12,7 +11,6 @@ import type { TaskStatus } from "./types";
 import "./Tasks.css";
 
 export function TasksPage() {
-	const navigate = useNavigate();
 
 	const [priority, setPriority] = useState<TaskPriority | "">("");
 	const [includeArchived, setIncludeArchived] = useState(false);
@@ -20,11 +18,21 @@ export function TasksPage() {
 	const [matterId, setMatterId] = useState("");
 
 	// Priority and archived filtering happen server-side; sorting is client-side.
-	const { tasks, loading, error, reload } = useTasks({ priority, includeArchived });
+	const { tasks, loading, error, reload } = useTasks({ includeArchived }); 
 	const visibleTasks = useMemo(() => {
-		const inMatter = matterId ? tasks.filter((t) => t.matterId === matterId) : tasks;
-		return sortByPriority(inMatter, sortMode);
-	}, [tasks, matterId, sortMode]);
+		let filtered = tasks;
+		// Filter by priority
+		if (priority) {
+			filtered = filtered.filter((t) => t.priority === priority);
+		}
+		// Filter by matter
+		if (matterId) {
+			filtered = filtered.filter((t) => t.matterId === matterId);
+		}
+		// Sort
+		return sortByPriority(filtered, sortMode);
+	}, [tasks, priority, matterId, sortMode]);
+
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [showCreateDialog, setShowCreateDialog] = useState(false);
 	const api = useApi();

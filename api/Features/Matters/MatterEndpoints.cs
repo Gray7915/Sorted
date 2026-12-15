@@ -5,11 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Api.Features.Matters;
 
 public record MatterDataTransferObject(Guid Id, Guid FirmId, string MatterReference, string Name,
-    bool IsArchived, DateTime CreatedAt, DateTime UpdatedAt);
-
+    bool IsArchived, DateTime CreatedAt, DateTime UpdatedAt, List<string>? Users, List<string>? Clients);
 public record CreateMatterRequest(string MatterReference, string Name,
     List<Guid>? ClientIds, List<Guid>? AssignedUserIds);
-
 public record AssignClientsRequest(List<Guid> ClientIds);
 public record AssignUsersRequest(List<Guid> UserIds);
 public record MatterListDto(Guid Id, string MatterReference, string Name, bool IsArchived);
@@ -22,6 +20,8 @@ public static class MatterEndpoints
         group.MapPost("{matterId:guid}/clients", AddClientsToMatter);
 
         group.MapGet("/", GetMatters);
+        group.MapGet("{MatterId:guid}", GetMatter);
+
     }
 
     private static async Task<Results<Created<MatterDataTransferObject>, BadRequest<string>>> CreateMatter(
@@ -74,7 +74,7 @@ public static class MatterEndpoints
         await db.SaveChangesAsync();
 
         var dto = new MatterDataTransferObject(matter.Id, matter.FirmId, matter.MatterReference,
-            matter.Name, matter.IsArchived, matter.CreatedAt, matter.UpdatedAt);
+            matter.Name, matter.IsArchived, matter.CreatedAt, matter.UpdatedAt, [], []);
         return TypedResults.Created($"/api/matters/{matter.Id}", dto);
     }
 
@@ -122,5 +122,25 @@ public static class MatterEndpoints
         return TypedResults.Ok(matters);
     }
 
+    private static async Task<Results<Ok<MatterDataTransferObject>, NotFound>> GetMatter(Guid MatterId, AppDbContext db)
+    {
+        var matter = await db.Matters.FirstOrDefaultAsync(x => x.Id == MatterId);
+        if (matter is null) return TypedResults.NotFound();
 
+        var userList = await (
+            from um in db.UserToMatter
+            join user in db.Users on um.UserId equals user.Id
+            where um.MatterId == MatterId
+            select user.Name).ToListAsync();
+
+        var clientList = await (
+            from um in db.ClientToMatter
+            join client in db.Clients on um.ClientId equals client.Id
+            where um.MatterId == MatterId
+            select client.Name).ToListAsync();
+
+
+        return TypedResults.Ok(new MatterDataTransferObject(matter.Id, matter.FirmId, matter.MatterReference, matter.Name,
+            matter.IsArchived, matter.CreatedAt, matter.UpdatedAt, userList, clientList));
+    }
 }

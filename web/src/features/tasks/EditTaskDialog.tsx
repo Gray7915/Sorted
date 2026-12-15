@@ -105,16 +105,23 @@ export function EditTaskDialog({ taskId, onClose, onSaved }: EditTaskDialogProps
 				<form className="create-task" onSubmit={handleSubmit} noValidate>
 					<h2 className="title">Edit Task</h2>
 
-					<div className="create-task__field">
-						<label htmlFor="task-title">Title</label>
-						<input
-							id="task-title"
-							type="text"
-							value={task.title}
-							onChange={(e) => update({ title: e.target.value })}
-							maxLength={200}
-							disabled={submitting}
-						/>
+					<div className="grid grid-cols-2 gap-4">
+						<div className="create-task__field">
+							<label htmlFor="task-title">Title</label>
+							<input
+								id="task-title"
+								type="text"
+								value={task.title}
+								onChange={(e) => update({ title: e.target.value })}
+								maxLength={200}
+								disabled={submitting}
+							/>
+						</div>
+
+						<div className="create-task__field">
+							<label>Matter</label>
+							<p className="mt-[9px]">{task.matterName}</p>
+						</div>
 					</div>
 
 					<div className="create-task__field">

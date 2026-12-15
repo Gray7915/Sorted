@@ -4,6 +4,7 @@ export type SortMode = "none" | "priorityDesc" | "priorityAsc";
 export interface TaskDto {
 	id: string;
 	matterId: string;
+	matterName: string;
 	assignedUserId: string | null;
 	createdByUserId: string;
 	title: string;

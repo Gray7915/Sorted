@@ -31,7 +31,9 @@ export function TaskItem({ task, onSelect, onStatusChange }: TaskItemProps) {
 			role={clickable ? "button" : undefined}
 		>
 			<div className="task-item__main">
-				<span className="task-item__title">{task.title}</span>
+				<span className="task-item__title">
+					{task.title} <span>: {task.matterName}</span>
+				</span>
 				{task.dueDate && (
 					<span
 						className={`task-item__due ${overdue ? "task-item__due--overdue" : ""}`}
@@ -47,7 +49,7 @@ export function TaskItem({ task, onSelect, onStatusChange }: TaskItemProps) {
 					{task.priority}
 				</span>
 				<select
-					className={`task-badge task-badge--status-${task.status.toLowerCase()}`}
+					className={`task-badge${task.status.toLowerCase()}`}
 					aria-label={`Status of ${task.title}`}
 					value={task.status}
 					onClick={(e) => e.stopPropagation()}

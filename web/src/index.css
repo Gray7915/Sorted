@@ -3,6 +3,7 @@
 :root {
   --text: #1a1005;
   --background: #fcf6ee;
+  --islandbackground: #ffffff;
   --primary: #eda012;
   --secondary: #0e2eaf;
   --accent: #43a8d0;
@@ -12,6 +13,8 @@
   --medium-priority: #dcdf0a;
   --high-priority: #df7c0a;
   --urgent-priority: #df2a0a;
+
+
 }
 
 @theme {
@@ -19,6 +22,7 @@
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
   --color-background: var(--background);
+  --color-islandbackground: var(--islandbackground);
   --color-text: var(--text);
 
   --color-low-priority: var(--low-priority);

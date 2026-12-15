@@ -18,7 +18,7 @@ export function TasksPage() {
 	const [matterId, setMatterId] = useState("");
 
 	// Priority and archived filtering happen server-side; sorting is client-side.
-	const { tasks, loading, error, reload } = useTasks({ includeArchived }); 
+	const { tasks, loading, error, reload } = useTasks({ includeArchived });
 	const visibleTasks = useMemo(() => {
 		let filtered = tasks;
 		// Filter by priority
@@ -40,37 +40,42 @@ export function TasksPage() {
 
 	return (
 		<div className="tasks-page">
-			<div className="tasks-page__header">
-				<h2 className="title">Tasks</h2>
-				<button
-					type="button"
-					className="task-btn task-btn--primary"
-					onClick={() => setShowCreateDialog(true)}
-				>
-					Create Task
-				</button>
-			</div>
+			<div className="tasks-page__top">
+				<div className="tasks-page__header">
+					<h2 className="title">Tasks</h2>
+					<button
+						type="button"
+						className="task-btn task-btn--primary"
+						onClick={() => setShowCreateDialog(true)}
+					>
+						Create Task
+					</button>
+				</div>
 
-			<TaskFilters
-				priority={priority}
-				sortMode={sortMode}
-				includeArchived={includeArchived}
-				loading={loading}
-				onPriorityChange={setPriority}
-				onSortModeChange={setSortMode}
-				matterId={matterId}
-				onMatterChange={setMatterId}
-				onIncludeArchivedChange={setIncludeArchived}
-				onRefresh={reload}
-			/>
-			{statusError && <p className="task-message task-message--error">{statusError}</p>}
-			<TaskList
-				tasks={visibleTasks}
-				loading={loading}
-				error={error}
-				onSelect={setSelectedId}
-				onStatusChange={changeStatus}
-			/>
+				<TaskFilters
+					priority={priority}
+					sortMode={sortMode}
+					includeArchived={includeArchived}
+					loading={loading}
+					onPriorityChange={setPriority}
+					onSortModeChange={setSortMode}
+					matterId={matterId}
+					onMatterChange={setMatterId}
+					onIncludeArchivedChange={setIncludeArchived}
+					onRefresh={reload}
+				/>
+
+				{statusError && <p className="task-message task-message--error">{statusError}</p>}
+			</div>
+			<div className="tasks-page__scroll">
+				<TaskList
+					tasks={visibleTasks}
+					loading={loading}
+					error={error}
+					onSelect={setSelectedId}
+					onStatusChange={changeStatus}
+				/>
+			</div>
 
 			{selectedId && (
 				<EditTaskDialog

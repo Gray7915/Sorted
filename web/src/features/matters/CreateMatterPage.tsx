@@ -6,22 +6,11 @@ import { useMe } from "../../auth/FirmGate";
 import "../tasks/Tasks.css";
 import "../tasks/CreateTaskPage.css";
 import "./CreateMatterPage.css";
-
+import type { MatterDto } from "./types"
 // Assumed shape of GET /api/clients and GET /api/users. Adjust to match your endpoints.
 interface Option {
 	id: string;
 	name: string;
-}
-
-// Matches MatterDataTransferObject
-interface MatterDto {
-	id: string;
-	firmId: string;
-	matterReference: string;
-	name: string;
-	isArchived: boolean;
-	createdAt: string;
-	updatedAt: string;
 }
 
 function useOptions(path: string, label: string, enabled = true) {

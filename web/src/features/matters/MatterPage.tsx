@@ -6,6 +6,7 @@ import "../../index.css"
 import { useState } from "react";
 import { EditMatterPage } from "./EditMatterPage";
 
+
 export default function MatterPage() {
 	const navigate = useNavigate();
 	const { matters, loading: mattersLoading, error: mattersError } = useMatters();
@@ -30,15 +31,17 @@ export default function MatterPage() {
 			<MatterList
 				matters={matters}
 				loading={mattersLoading}
-				error={mattersError} />
+				error={mattersError}
+				OnSelect={setSelectedId}
+			/>
 
 			{selectedId && (
 				<EditMatterPage
+					key={selectedId}
 					matterId={selectedId}
-					onClose={() => setShowEditMatter(false)}
-					onSaved={() => {
-						setShowEditMatter(false);
-					}} />
+					onClose={() => setSelectedId(null)}
+					onSaved={() => setSelectedId(null)}
+				/>
 			)}
 
 		</div>

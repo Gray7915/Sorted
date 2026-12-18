@@ -15,11 +15,7 @@ export function TaskItem({ task, onSelect, onStatusChange }: TaskItemProps) {
 
 	return (
 		<li
-			className={[
-				"task-item",
-				clickable ? "task-item--clickable" : "",
-				task.isArchived ? "task-item--archived" : "",
-			].join(" ")}
+			className={["task-item", clickable ? "task-item--clickable" : "", task.isArchived ? "task-item--archived" : "",].join(" ")}
 			onClick={() => onSelect?.(task.id)}
 			onKeyDown={(e) => {
 				if (clickable && (e.key === "Enter" || e.key === " ")) {
@@ -30,6 +26,7 @@ export function TaskItem({ task, onSelect, onStatusChange }: TaskItemProps) {
 			tabIndex={clickable ? 0 : undefined}
 			role={clickable ? "button" : undefined}
 		>
+
 			<div className="task-item__main">
 				<span className="task-item__title">
 					{task.title} <span>: {task.matterName}</span>
@@ -45,6 +42,7 @@ export function TaskItem({ task, onSelect, onStatusChange }: TaskItemProps) {
 				<span className={`task-badge task-badge--priority-${task.priority.toLowerCase()}`}>
 					{task.priority}
 				</span>
+
 				<select
 					className={`task-badge${task.status.toLowerCase()}`}
 					aria-label={`Status of ${task.title}`}

@@ -10,6 +10,7 @@ import { useApi } from "../../api/useApi";
 import type { TaskStatus } from "./types";
 import "./Tasks.css";
 import { ContextSidebar } from "../../components/ContextSidebar";
+import { InternalSiteSelector } from "../../components/InternalSiteSelector";
 
 export function TasksPage() {
 
@@ -48,8 +49,11 @@ export function TasksPage() {
 					</p>
 				)}
 			</div>
-
-			<h1 className="title tasks-page__title">Tasks</h1>
+			
+			<div className="tasks-page__header">
+				<h1 className="title tasks-page__title">Tasks</h1>
+				<InternalSiteSelector></InternalSiteSelector>
+			</div>
 
 			<div className="tasks-page__body">
 				<ContextSidebar title="">
@@ -82,25 +86,29 @@ export function TasksPage() {
 				</div>
 			</div>
 
-			{selectedId && (
-				<EditTaskDialog
-					key={selectedId}
-					taskId={selectedId}
-					onClose={() => setSelectedId(null)}
-					onSaved={reload}
-				/>
-			)}
+			{
+				selectedId && (
+					<EditTaskDialog
+						key={selectedId}
+						taskId={selectedId}
+						onClose={() => setSelectedId(null)}
+						onSaved={reload}
+					/>
+				)
+			}
 
-			{showCreateDialog && (
-				<CreateTaskDialog
-					onClose={() => setShowCreateDialog(false)}
-					onSaved={() => {
-						setShowCreateDialog(false);
-						reload();
-					}}
-				/>
-			)}
-		</div>
+			{
+				showCreateDialog && (
+					<CreateTaskDialog
+						onClose={() => setShowCreateDialog(false)}
+						onSaved={() => {
+							setShowCreateDialog(false);
+							reload();
+						}}
+					/>
+				)
+			}
+		</div >
 	);
 
 	async function changeStatus(id: string, status: TaskStatus) {

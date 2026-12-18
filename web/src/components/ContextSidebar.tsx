@@ -6,10 +6,7 @@ interface ContextSidebarProps {
     title?: string;
 }
 
-export function ContextSidebar({
-    children,
-    title,
-}: ContextSidebarProps) {
+export function ContextSidebar({ children, title, }: ContextSidebarProps) {
     return (
         <aside className="context-sidebar">
             {title && (

@@ -2,28 +2,46 @@
    --text, --background, --primary, --secondary, --accent */
 
 .tasks-page {
+  --sidebar-width: 250px;
+  --body-gap: 16px;
+
   color: var(--text);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: var(--body-gap);
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  align-self: stretch; 
+  align-self: stretch;
+}
+
+.tasks-page__header,
+.tasks-page__body {
+  display: contents;
 }
 
 .tasks-page__title {
-    margin: 0 0 12px;
-    line-height: normal;
-    flex-shrink: 0;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  margin: 0 0 12px;
+  line-height: normal;
 }
 
-.tasks-page__body {
-    flex: 1;
-    min-height: 0;
-    min-width: 0;
-    display: flex;
-    align-items: stretch;
-    gap: 16px;
+
+.tasks-page__header > :nth-child(2) {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  margin-bottom: 12px;
+}
+
+.tasks-page__top {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  flex-shrink: 0;
 }
 
 .tasks-page__main {
@@ -35,20 +53,25 @@
 }
 
 .tasks-page__scroll {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    overflow-y: auto;
-    padding-top: 0;
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-    scrollbar-gutter: stable;
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 0;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
 }
 
 .context-sidebar > .context-sidebar__content {
-    gap: 1rem;
+  grid-column: 1;
+  grid-row: 3;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
 }
-
 .tasks-page__top {
   flex-shrink: 0;
 }
@@ -60,13 +83,6 @@
 }
 
 
-.tasks-page__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
 
 /* ---------- Buttons ---------- */
 .task-btn {

@@ -1,21 +1,22 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
-import { PublicClientApplication } from "@azure/msal-browser";
-import { MsalProvider } from "@azure/msal-react";
-import { msalConfig } from "./auth/authConfig.ts";
+import { PublicClientApplication, InteractionType } from "@azure/msal-browser";
+import { MsalProvider, MsalAuthenticationTemplate } from "@azure/msal-react";
+import { msalConfig, apiScopes } from "./auth/authConfig.ts";
 import './index.css'
 import App from './App.tsx'
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
 async function start() {
-  console.log("authority:", msalConfig.auth.authority);
-  console.log("known:", msalConfig.auth.knownAuthorities);
-  console.log("client:", msalConfig.auth.clientId);
   try {
     await msalInstance.initialize();
-    await msalInstance.handleRedirectPromise();
+    const result = await msalInstance.handleRedirectPromise();
+
+    // Use the account that just signed in, or restore an existing one
+    const account = result?.account ?? msalInstance.getAllAccounts()[0];
+    if (account) msalInstance.setActiveAccount(account);
   } catch (e) {
     console.error("MSAL init failed:", e);
   }
@@ -23,9 +24,14 @@ async function start() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <MsalProvider instance={msalInstance}>
-        <BrowserRouter>
-          <App/>
-        </BrowserRouter>
+        <MsalAuthenticationTemplate
+          interactionType={InteractionType.Redirect}
+          authenticationRequest={{ scopes: apiScopes }}
+        >
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </MsalAuthenticationTemplate>
       </MsalProvider>
     </StrictMode>
   );

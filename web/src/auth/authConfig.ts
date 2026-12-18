@@ -7,7 +7,7 @@ export const msalConfig: Configuration = {
     knownAuthorities: [`${import.meta.env.VITE_TENANT_SUBDOMAIN}.ciamlogin.com`],
     redirectUri: window.location.origin,
   },
-  cache: { cacheLocation: "sessionStorage" },
+  cache: { cacheLocation: "sessionStorage" }
 };
 
 export const apiScopes: string[] = [

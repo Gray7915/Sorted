@@ -1,49 +1,56 @@
-import { useNavigate } from "react-router";
-import { MatterList } from "./components/MatterList";
-import { useApi } from "../../api/useApi";
-import { useMatters } from "../matters/hooks/useMatters";
-import "../../index.css"
 import { useState } from "react";
+import { MatterList } from "./components/MatterList";
+import { useMatters } from "../matters/hooks/useMatters";
+import "../../index.css";
 import { EditMatterPage } from "./EditMatterPage";
-
+import { CreateMatterPage } from "./CreateMatterPage";
 
 export default function MatterPage() {
-	const navigate = useNavigate();
-	const { matters, loading: mattersLoading, error: mattersError } = useMatters();
-	const api = useApi();
+    const {
+        matters,
+        loading: mattersLoading,
+        error: mattersError,
+        reload: refetchMatters,
+    } = useMatters();
 
-	const [showEditMatter, setShowEditMatter] = useState(false);
-	const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [creating, setCreating] = useState(false);
 
-	return (
-		<div className="flex flex-col flex-1 p-8">
-			<div className="flex flex-col items-start gap-4">
+    return (
+        <div className="flex flex-col flex-1 p-8">
+            <div className="flex flex-col items-start gap-4">
+                <h1 className="text-3xl font-semibold text-black">Matters</h1>
 
-				<h1 className="text-3xl font-semibold text-black">
-					Matters
-				</h1>
+                <button onClick={() => setCreating(true)} className="task-btn task-btn--primary">
+                    Create Matter
+                </button>
+            </div>
 
-				<button onClick={() => navigate("/matters/create")} className="task-btn task-btn--primary">
-					Create Matter
-				</button>
-			</div>
+            <MatterList
+                matters={matters}
+                loading={mattersLoading && matters.length === 0}
+                error={mattersError}
+                OnSelect={setSelectedId}
+            />
 
-			<MatterList
-				matters={matters}
-				loading={mattersLoading}
-				error={mattersError}
-				OnSelect={setSelectedId}
-			/>
+            {selectedId && (
+                <EditMatterPage
+                    key={selectedId}
+                    matterId={selectedId}
+                    onClose={() => setSelectedId(null)}
+                    onSaved={() => {
+                        setSelectedId(null);
+                        refetchMatters();
+                    }}
+                />
+            )}
 
-			{selectedId && (
-				<EditMatterPage
-					key={selectedId}
-					matterId={selectedId}
-					onClose={() => setSelectedId(null)}
-					onSaved={() => setSelectedId(null)}
-				/>
-			)}
-
-		</div>
-	);
+            {creating && (
+                <CreateMatterPage
+                    onClose={() => setCreating(false)}
+                    onCreated={refetchMatters}
+                />
+            )}
+        </div>
+    );
 }

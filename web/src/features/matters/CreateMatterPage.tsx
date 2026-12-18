@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
 import { ApiError, useApi } from "../../api/useApi";
 import { useMe } from "../../auth/FirmGate";
 import "../tasks/Tasks.css";
 import "../tasks/CreateTaskPage.css";
 import "./CreateMatterPage.css";
-import type { MatterDto } from "./types"
+import type { MatterDto } from "./types";
+
 // Assumed shape of GET /api/clients and GET /api/users. Adjust to match your endpoints.
 interface Option {
 	id: string;
@@ -97,10 +97,21 @@ function CheckboxList({
 	);
 }
 
-export function CreateMatterPage() {
+interface CreateMatterDialogProps {
+	onClose: () => void;
+	onCreated: () => void;
+	/** Pre-selects clients (replaces the old ?clientId= query param, handy from a client page). */
+	initialClientIds?: string[];
+}
+
+export function CreateMatterPage({
+	onClose,
+	onCreated,
+	initialClientIds = [],
+}: CreateMatterDialogProps) {
 	const api = useApi();
-	const navigate = useNavigate();
-	const [searchParams] = useSearchParams();
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const pressedBackdrop = useRef(false);
 
 	const me = useMe();
 	const isAdmin = me.role === "Admin";
@@ -110,12 +121,16 @@ export function CreateMatterPage() {
 
 	const [matterReference, setMatterReference] = useState("");
 	const [name, setName] = useState("");
-	// /matters/create?clientId=... pre-selects the client (handy from a client page)
-	const [clientIds, setClientIds] = useState<string[]>(() => searchParams.getAll("clientId"));
+	const [clientIds, setClientIds] = useState<string[]>(initialClientIds);
 	const [assignedUserIds, setAssignedUserIds] = useState<string[]>([]);
 
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (dialog && !dialog.open) dialog.showModal();
+	}, []);
 
 	async function handleSubmit(e: FormEvent) {
 		e.preventDefault();
@@ -138,7 +153,8 @@ export function CreateMatterPage() {
 					assignedUserIds: isAdmin ? assignedUserIds : [],
 				},
 			});
-			navigate("/matters");
+			onCreated();
+			dialogRef.current?.close();
 		} catch (err) {
 			setError(err instanceof ApiError ? err.message : "Failed to create matter.");
 			setSubmitting(false);
@@ -146,74 +162,90 @@ export function CreateMatterPage() {
 	}
 
 	return (
-		<div className="tasks-page">
-			<div className="tasks-page__header">
+		<dialog
+			ref={dialogRef}
+			onClose={onClose}
+			// Don't let Escape dismiss the dialog mid-request
+			onCancel={(e) => {
+				if (submitting) e.preventDefault();
+			}}
+			onMouseDown={(e) => {
+				pressedBackdrop.current = e.target === e.currentTarget;
+			}}
+			onClick={(e) => {
+				if (!submitting && pressedBackdrop.current && e.target === e.currentTarget) {
+					dialogRef.current?.close();
+				}
+			}}
+			className="m-auto w-full max-w-lg rounded-lg p-0 backdrop:bg-black/50"
+		>
+			<div className="p-6">
 				<h2 className="title">Create Matter</h2>
-			</div>
 
-			<form className="create-task" onSubmit={handleSubmit} noValidate>
-				<div className="create-task__field">
-					<label htmlFor="matter-reference">Matter reference</label>
-					<input
-						id="matter-reference"
-						type="text"
-						value={matterReference}
-						onChange={(e) => setMatterReference(e.target.value)}
-						disabled={submitting}
-						required
-					/>
-				</div>
+				<form onSubmit={handleSubmit} noValidate>
+					<div className="create-task__field">
+						<label htmlFor="matter-reference">Matter reference</label>
+						<input
+							id="matter-reference"
+							type="text"
+							value={matterReference}
+							onChange={(e) => setMatterReference(e.target.value)}
+							disabled={submitting}
+							required
+						/>
+					</div>
 
-				<div className="create-task__field">
-					<label htmlFor="matter-name">Name</label>
-					<input
-						id="matter-name"
-						type="text"
-						value={name}
-						onChange={(e) => setName(e.target.value)}
-						disabled={submitting}
-						required
-					/>
-				</div>
+					<div className="create-task__field">
+						<label htmlFor="matter-name">Name</label>
+						<input
+							id="matter-name"
+							type="text"
+							value={name}
+							onChange={(e) => setName(e.target.value)}
+							disabled={submitting}
+							required
+						/>
+					</div>
 
-				<CheckboxList
-					legend="Clients"
-					{...clients}
-					selected={clientIds}
-					onChange={setClientIds}
-					disabled={submitting}
-				/>
-
-				{isAdmin && (
 					<CheckboxList
-						legend="Assigned users"
-						{...users}
-						selected={assignedUserIds}
-						onChange={setAssignedUserIds}
+						legend="Clients"
+						{...clients}
+						selected={clientIds}
+						onChange={setClientIds}
 						disabled={submitting}
 					/>
-				)}
 
-				{error && (
-					<p className="task-message task-message--error" role="alert">
-						{error}
-					</p>
-				)}
+					{isAdmin && (
+						<CheckboxList
+							legend="Assigned users"
+							{...users}
+							selected={assignedUserIds}
+							onChange={setAssignedUserIds}
+							disabled={submitting}
+						/>
+					)}
 
-				<div className="create-task__actions">
-					<button
-						type="button"
-						className="task-btn task-btn--ghost"
-						onClick={() => navigate("/matters")}
-						disabled={submitting}
-					>
-						Cancel
-					</button>
-					<button type="submit" className="task-btn task-btn--primary" disabled={submitting}>
-						{submitting ? "Creating…" : "Create Matter"}
-					</button>
-				</div>
-			</form>
-		</div>
+					{error && (
+						<p className="task-message task-message--error" role="alert">
+							{error}
+						</p>
+					)}
+
+					<div className="create-task__actions">
+						<button
+							type="button"
+							className="task-btn task-btn--ghost"
+							onClick={() => dialogRef.current?.close()}
+							disabled={submitting}
+						>
+							Cancel
+						</button>
+						<button type="submit" className="task-btn task-btn--primary" disabled={submitting}>
+							{submitting ? "Creating…" : "Create Matter"}
+						</button>
+					</div>
+				</form>
+			</div>
+		</dialog>
 	);
 }

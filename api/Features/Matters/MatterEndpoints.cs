@@ -5,12 +5,18 @@ using Microsoft.EntityFrameworkCore;
 namespace Api.Features.Matters;
 
 public record MatterDataTransferObject(Guid Id, Guid FirmId, string MatterReference, string Name,
-    bool IsArchived, DateTime CreatedAt, DateTime UpdatedAt, List<string>? Users, List<string>? Clients);
+    bool IsArchived, DateTime CreatedAt, DateTime UpdatedAt, List<string>? Users, List<string>? Clients,
+    List<Guid>? ClientIds = null, List<Guid>? AssignedUserIds = null);
+
+public record UpdateMatterRequest(string MatterReference, string Name, bool IsArchived,
+    List<Guid>? ClientIds, List<Guid>? AssignedUserIds);
+
 public record CreateMatterRequest(string MatterReference, string Name,
     List<Guid>? ClientIds, List<Guid>? AssignedUserIds);
 public record AssignClientsRequest(List<Guid> ClientIds);
 public record AssignUsersRequest(List<Guid> UserIds);
 public record MatterListDto(Guid Id, string MatterReference, string Name, bool IsArchived);
+
 public static class MatterEndpoints
 {
     public static void MapMatterEndpoints(this IEndpointRouteBuilder app)
@@ -21,6 +27,8 @@ public static class MatterEndpoints
 
         group.MapGet("/", GetMatters);
         group.MapGet("{MatterId:guid}", GetMatter);
+
+        group.MapPut("{matterId:guid}", UpdateMatter);
 
     }
 
@@ -142,5 +150,79 @@ public static class MatterEndpoints
 
         return TypedResults.Ok(new MatterDataTransferObject(matter.Id, matter.FirmId, matter.MatterReference, matter.Name,
             matter.IsArchived, matter.CreatedAt, matter.UpdatedAt, userList, clientList));
+    }
+
+    private static async Task<Results<Ok<MatterDataTransferObject>, NotFound, BadRequest<string>>> UpdateMatter(
+    Guid matterId, UpdateMatterRequest request, AppDbContext db)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name) ||
+            string.IsNullOrWhiteSpace(request.MatterReference))
+            return TypedResults.BadRequest("Name and matter reference are required.");
+
+        var matter = await db.Matters.FirstOrDefaultAsync(m => m.Id == matterId);
+        if (matter is null) return TypedResults.NotFound();
+
+        var clientIds = (request.ClientIds ?? []).Distinct().ToList();
+        var userIds = request.AssignedUserIds?.Distinct().ToList();
+
+        if (await db.Clients.CountAsync(c => clientIds.Contains(c.Id)) != clientIds.Count ||
+            (userIds is not null &&
+             await db.Users.CountAsync(u => userIds.Contains(u.Id)) != userIds.Count))
+            return TypedResults.BadRequest("One or more users or clients were not found.");
+
+        var now = DateTime.UtcNow;
+        matter.MatterReference = request.MatterReference.Trim();
+        matter.Name = request.Name.Trim();
+        matter.IsArchived = request.IsArchived;
+        matter.UpdatedAt = now;
+
+        // Clients: remove unticked, add newly ticked (existing rows keep their IsPrimary)
+        var clientLinks = await db.ClientToMatter.Where(x => x.MatterId == matterId).ToListAsync();
+        db.ClientToMatter.RemoveRange(clientLinks.Where(x => !clientIds.Contains(x.ClientId)));
+        foreach (var clientId in clientIds.Except(clientLinks.Select(x => x.ClientId)))
+            db.ClientToMatter.Add(new ClientToMatter
+            {
+                FirmId = db.CurrentFirmId,
+                MatterId = matterId,
+                ClientId = clientId,
+                IsPrimary = false,
+                CreatedAt = now
+            });
+
+        // Users: only touched when the field was sent (non-admins don't send it)
+        if (userIds is not null)
+        {
+            var userLinks = await db.UserToMatter.Where(x => x.MatterId == matterId).ToListAsync();
+            db.UserToMatter.RemoveRange(userLinks.Where(x => !userIds.Contains(x.UserId)));
+            foreach (var userId in userIds.Except(userLinks.Select(x => x.UserId)))
+                db.UserToMatter.Add(new UserToMatter
+                {
+                    FirmId = db.CurrentFirmId,
+                    MatterId = matterId,
+                    UserId = userId,
+                    AssignedAt = now
+                });
+        }
+
+        await db.SaveChangesAsync();
+
+        // Re-read the final state so the response reflects what's actually stored
+        var users = await (
+            from um in db.UserToMatter
+            join user in db.Users on um.UserId equals user.Id
+            where um.MatterId == matterId
+            select new { user.Id, user.Name }).ToListAsync();
+
+        var clients = await (
+            from cm in db.ClientToMatter
+            join client in db.Clients on cm.ClientId equals client.Id
+            where cm.MatterId == matterId
+            select new { client.Id, client.Name }).ToListAsync();
+
+        return TypedResults.Ok(new MatterDataTransferObject(
+            matter.Id, matter.FirmId, matter.MatterReference, matter.Name,
+            matter.IsArchived, matter.CreatedAt, matter.UpdatedAt,
+            users.Select(u => u.Name).ToList(), clients.Select(c => c.Name).ToList(),
+            clients.Select(c => c.Id).ToList(), users.Select(u => u.Id).ToList()));
     }
 }

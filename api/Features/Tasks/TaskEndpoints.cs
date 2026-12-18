@@ -9,6 +9,7 @@ namespace Api.Features.Tasks;
 public record TaskDto(Guid Id, Guid MatterId, string? MatterName, Guid? AssignedUserId, Guid CreatedByUserId,
 	string Title, string? Description, TaskItemStatus Status, TaskPriority Priority,
 	DateTime? DueDate, DateTime? CompletedAt, bool IsArchived, DateTime CreatedAt, DateTime? UpdatedAt);
+
 public record CreateTaskRequest(Guid MatterId, string Title, string? Description,
 	Guid? AssignedUserId, TaskPriority Priority, DateTime? DueDate);
 public record UpdateTaskRequest(string Title, string? Description, Guid? AssignedUserId,
@@ -93,13 +94,17 @@ public static class TaskEndpoints
 
 	private static async Task<Results<Ok<TaskDto>, NotFound>> GetTask(Guid taskId, AppDbContext db)
 	{
-		var t = await db.Tasks.FirstOrDefaultAsync(x => x.Id == taskId);
-		var matter = await db.Matters.FirstOrDefaultAsync(m => m.Id == t.MatterId);
-		if (t is null) return TypedResults.NotFound();
+		var dto = await (
+			from task in db.Tasks
+			join matter in db.Matters on task.MatterId equals matter.Id
+			where task.Id == taskId
+			select new TaskDto(
+				task.Id, task.MatterId, matter.Name, task.AssignedUserId, task.CreatedByUserId,
+				task.Title, task.Description, task.Status, task.Priority,
+				task.DueDate, task.CompletedAt, task.IsArchived, task.CreatedAt, task.UpdatedAt))
+			.FirstOrDefaultAsync();
 
-		return TypedResults.Ok(new TaskDto(t.Id, t.MatterId, matter.Name, t.AssignedUserId, t.CreatedByUserId,
-			t.Title, t.Description, t.Status, t.Priority,
-			t.DueDate, t.CompletedAt, t.IsArchived, t.CreatedAt, t.UpdatedAt));
+		return dto is null ? TypedResults.NotFound() : TypedResults.Ok(dto);
 	}
 
 	private static async Task<Results<NoContent, NotFound, BadRequest<string>>> UpdateTask(

@@ -9,6 +9,7 @@ import { CreateTaskDialog } from "./CreateTaskDialog";
 import { useApi } from "../../api/useApi";
 import type { TaskStatus } from "./types";
 import "./Tasks.css";
+import { ContextSidebar } from "../../components/ContextSidebar";
 
 export function TasksPage() {
 
@@ -41,40 +42,44 @@ export function TasksPage() {
 	return (
 		<div className="tasks-page">
 			<div className="tasks-page__top">
-				<div className="tasks-page__header">
-					<h2 className="title">Tasks</h2>
-					<button
-						type="button"
-						className="task-btn task-btn--primary"
-						onClick={() => setShowCreateDialog(true)}
-					>
+				{statusError && (
+					<p className="task-message task-message--error">
+						{statusError}
+					</p>
+				)}
+			</div>
+
+			<h1 className="title tasks-page__title">Tasks</h1>
+
+			<div className="tasks-page__body">
+				<ContextSidebar title="">
+					<button type="button" className="task-btn task-btn--primary" onClick={() => setShowCreateDialog(true)}>
 						Create Task
 					</button>
+
+					<TaskFilters
+						priority={priority}
+						sortMode={sortMode}
+						includeArchived={includeArchived}
+						matterId={matterId}
+						onPriorityChange={setPriority}
+						onSortModeChange={setSortMode}
+						onMatterChange={setMatterId}
+						onIncludeArchivedChange={setIncludeArchived}
+						onRefresh={reload}
+					/>
+				</ContextSidebar>
+
+
+				<div className="tasks-page__scroll">
+					<TaskList
+						tasks={visibleTasks}
+						loading={loading}
+						error={error}
+						onSelect={setSelectedId}
+						onStatusChange={changeStatus}
+					/>
 				</div>
-
-				<TaskFilters
-					priority={priority}
-					sortMode={sortMode}
-					includeArchived={includeArchived}
-					loading={loading}
-					onPriorityChange={setPriority}
-					onSortModeChange={setSortMode}
-					matterId={matterId}
-					onMatterChange={setMatterId}
-					onIncludeArchivedChange={setIncludeArchived}
-					onRefresh={reload}
-				/>
-
-				{statusError && <p className="task-message task-message--error">{statusError}</p>}
-			</div>
-			<div className="tasks-page__scroll">
-				<TaskList
-					tasks={visibleTasks}
-					loading={loading}
-					error={error}
-					onSelect={setSelectedId}
-					onStatusChange={changeStatus}
-				/>
 			</div>
 
 			{selectedId && (

@@ -34,14 +34,11 @@ export function TaskItem({ task, onSelect, onStatusChange }: TaskItemProps) {
 				<span className="task-item__title">
 					{task.title} <span>: {task.matterName}</span>
 				</span>
-				{task.dueDate && (
-					<span
-						className={`task-item__due ${overdue ? "task-item__due--overdue" : ""}`}
-					>
-						{overdue ? "Overdue · " : "Due "}
-						{formatDueDate(task.dueDate)}
-					</span>
-				)}
+				<span className={`task-item__due ${overdue ? "task-item__due--overdue" : ""}`}>
+					{!task.dueDate
+						? "No due date"
+						: `${overdue ? "Overdue · " : "Due "}${formatDueDate(task.dueDate)}`}
+				</span>
 			</div>
 
 			<div className="task-item__badges">

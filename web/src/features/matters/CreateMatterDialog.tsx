@@ -4,7 +4,7 @@ import { ApiError, useApi } from "../../api/useApi";
 import { useMe } from "../../auth/FirmGate";
 import "../tasks/Tasks.css";
 import "../tasks/CreateTaskPage.css";
-import "./CreateMatterPage.css";
+import "./CreateMatterDialog.css";
 import type { MatterDto } from "./types";
 
 // Assumed shape of GET /api/clients and GET /api/users. Adjust to match your endpoints.

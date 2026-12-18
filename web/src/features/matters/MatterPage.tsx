@@ -3,7 +3,7 @@ import { MatterList } from "./components/MatterList";
 import { useMatters } from "../matters/hooks/useMatters";
 import "../../index.css";
 import { EditMatterPage } from "./EditMatterPage";
-import { CreateMatterPage } from "./CreateMatterPage";
+import { CreateMatterPage } from "./CreateMatterDialog";
 
 export default function MatterPage() {
     const {

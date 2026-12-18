@@ -1,0 +1,33 @@
+.context-sidebar {
+    position: relative;
+    flex: 0 0 240px;
+    width: 240px;
+    height: max-content;
+    min-height: 0;
+    box-sizing: border-box;
+
+    /* Styling — preserved from task-filters */
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 1rem;
+
+    color: var(--text);
+    background-color: #fff;
+    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 8%, transparent);
+
+    overflow-y: auto;
+}
+
+.context-sidebar__header {
+    flex-shrink: 0;
+}
+
+.context-sidebar__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}

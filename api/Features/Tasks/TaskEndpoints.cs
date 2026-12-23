@@ -13,7 +13,7 @@ public record TaskDto(Guid Id, Guid MatterId, string? MatterName, Guid? Assigned
 public record CreateTaskRequest(Guid MatterId, string Title, string? Description,
 	Guid? AssignedUserId, TaskPriority Priority, DateTime? DueDate);
 public record UpdateTaskRequest(string Title, string? Description, Guid? AssignedUserId,
-	TaskItemStatus Status, TaskPriority Priority, DateTime? DueDate);
+	TaskItemStatus Status, TaskPriority Priority, DateTime? DueDate, bool IsArchived);
 public record UpdateStatusRequest(TaskItemStatus Status);
 public static class TaskEndpoints
 {
@@ -128,6 +128,7 @@ public static class TaskEndpoints
 		task.DueDate = request.DueDate is { } due
 			? DateTime.SpecifyKind(due, DateTimeKind.Utc)
 			: null;
+		task.IsArchived = request.IsArchived;
 		task.UpdatedAt = DateTime.UtcNow;
 
 		await db.SaveChangesAsync();

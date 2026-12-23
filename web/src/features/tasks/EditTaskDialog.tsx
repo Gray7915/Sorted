@@ -73,6 +73,7 @@ export function EditTaskDialog({ taskId, onClose, onSaved }: EditTaskDialogProps
 					status: task.status,
 					priority: task.priority,
 					dueDate: task.dueDate?.slice(0, 10) || null,
+					isArchived: task.isArchived,
 				},
 			});
 			onSaved();
@@ -137,7 +138,7 @@ export function EditTaskDialog({ taskId, onClose, onSaved }: EditTaskDialogProps
 
 					{isAdmin && (
 						<AssigneePicker
-							value={task.assignedUserId ?? null}
+								value={task.assignedUserId ?? null}
 							onChange={(assignedUserId) => update({ assignedUserId })}
 							disabled={submitting}
 						/>
@@ -186,6 +187,17 @@ export function EditTaskDialog({ taskId, onClose, onSaved }: EditTaskDialogProps
 								disabled={submitting}
 							/>
 						</div>
+
+						<div className="create-task__field">
+							<label>Archive</label>
+							<select
+								id="archived"
+								value={String(task.isArchived)}
+								onChange={(e) => setTask({ ...task, isArchived: e.target.value === "true" })}
+							>
+								<option value="false">Active</option>
+								<option value="true">Archived</option>
+							</select>						</div>
 					</div>
 
 					{error && (

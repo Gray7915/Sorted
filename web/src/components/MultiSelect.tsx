@@ -22,12 +22,7 @@ export function MultiSelect({ legend, options, loading, error, selected, onChang
                 {chosen.map((o) => (
                     <span key={o.id} className="multi-select__chip">
                         {o.name}
-                        <button
-                            type="button"
-                            className="multi-select__clear"
-                            aria-label={`Clear ${legend}`}
-                            onClick={() => onChange([])}
-                        >
+                        <button type="button" className="multi-select__clear" aria-label={`Clear ${legend}`} onClick={() => onChange([])}>
                             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
                                 <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                             </svg>
@@ -35,12 +30,7 @@ export function MultiSelect({ legend, options, loading, error, selected, onChang
                     </span>
                 ))}
 
-                <select
-                    aria-label={`Add to ${legend}`}
-                    value=""
-                    onChange={(e) => onChange([...selected, e.target.value])}
-                    disabled={loading || available.length === 0}
-                >
+                <select aria-label={`Add to ${legend}`} value="" onChange={(e) => onChange([...selected, e.target.value])} disabled={loading || available.length === 0}>
                     <option value="" disabled>
                         {loading ? "Loading…" : available.length === 0 ? "Nothing left to add" : "Add…"}
                     </option>
@@ -50,12 +40,7 @@ export function MultiSelect({ legend, options, loading, error, selected, onChang
                 </select>
 
                 {chosen.length > 0 && (
-                    <button
-                        type="button"
-                        className="multi-select__clear"
-                        aria-label={`Clear ${legend}`}
-                        onClick={() => onChange([])}
-                    >
+                    <button type="button" className="multi-select__clear" aria-label={`Clear ${legend}`} onClick={() => onChange([])}>
                         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
                             <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>

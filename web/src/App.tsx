@@ -6,11 +6,15 @@ import { apiScopes } from "./auth/authConfig";
 import AcceptInvite from "./features/firm/AcceptInvitePage";
 import { AdminOnly, FirmGate } from "./auth/FirmGate";
 import { appRoutes } from "./routes";
+import { TimeTracker } from "./components/Timer"
 
 function Layout() {
 	return (
 		<div className="app-layout">
 			<Navbar />
+			<TimeTracker
+				onStop={(totalSeconds) => console.log(`Tracked ${totalSeconds} seconds`)}
+			/>
 			<main className="app-main">
 				<div className="page-container">
 					<Outlet />

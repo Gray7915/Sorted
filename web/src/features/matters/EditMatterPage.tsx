@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError, useApi } from "../../api/useApi";
 import { useMe } from "../../auth/FirmGate";
+import { MultiSelect } from "../../components/MultiSelect";
 import type { MatterDto } from "./types";
 import "../tasks/Tasks.css";
 import "../tasks/CreateTaskPage.css";
@@ -45,64 +46,14 @@ function useOptions(path: string, label: string, enabled = true) {
 	return { options, loading, error };
 }
 
-interface CheckboxListProps {
-	legend: string;
-	options: Option[];
-	loading: boolean;
-	error: string | null;
-	selected: string[];
-	onChange: (ids: string[]) => void;
-	disabled: boolean;
-}
-
-function CheckboxList({
-	legend,
-	options,
-	loading,
-	error,
-	selected,
-	onChange,
-	disabled,
-}: CheckboxListProps) {
-	function toggle(id: string) {
-		onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
-	}
-
-	return (
-		<fieldset className="create-matter__fieldset" disabled={disabled}>
-			<legend>
-				{legend} <span className="create-task__optional">(optional)</span>
-			</legend>
-
-			{loading && <span className="create-task__hint">Loading…</span>}
-			{error && <span className="create-task__hint create-task__hint--error">{error}</span>}
-			{!loading && !error && options.length === 0 && (
-				<span className="create-task__hint">None available yet.</span>
-			)}
-
-			{options.length > 0 && (
-				<div className="create-matter__options">
-					{options.map((o) => (
-						<label key={o.id} className="create-matter__option">
-							<input
-								type="checkbox"
-								checked={selected.includes(o.id)}
-								onChange={() => toggle(o.id)}
-							/>
-							{o.name}
-						</label>
-					))}
-				</div>
-			)}
-		</fieldset>
-	);
-}
 
 interface EditMatterDialogProps {
 	matterId: string;
 	onClose: () => void;
 	onSaved: () => void;
 }
+
+
 
 export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogProps) {
 	const api = useApi();
@@ -178,7 +129,7 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 			setSubmitting(false);
 		}
 	}
-
+	console.log("matter:", matter, "users:", users.options);
 	return (
 		<dialog
 			ref={dialogRef}
@@ -223,19 +174,22 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 								disabled={submitting}
 							/>
 						</div>
+
+						<div className="create-task__field">
+							<label htmlFor="archived">Archive</label>
+							<select
+								id="archived"
+								value={String(matter.isArchived)}
+								onChange={(e) => update({ isArchived: e.target.value === "true" })}
+								disabled={submitting}
+							>
+								<option value="false">Active</option>
+								<option value="true">Archived</option>
+							</select>
+						</div>
 					</div>
 
-					<label className="create-matter__option">
-						<input
-							type="checkbox"
-							checked={matter.isArchived}
-							onChange={(e) => update({ isArchived: e.target.checked })}
-							disabled={submitting}
-						/>
-						Archived
-					</label>
-
-					<CheckboxList
+					<MultiSelect
 						legend="Clients"
 						{...clients}
 						selected={matter.clientIds ?? []}
@@ -244,7 +198,7 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 					/>
 
 					{isAdmin && (
-						<CheckboxList
+						<MultiSelect
 							legend="Assigned users"
 							{...users}
 							selected={matter.assignedUserIds ?? []}

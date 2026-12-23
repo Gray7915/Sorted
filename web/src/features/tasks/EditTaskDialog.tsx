@@ -138,7 +138,7 @@ export function EditTaskDialog({ taskId, onClose, onSaved }: EditTaskDialogProps
 
 					{isAdmin && (
 						<AssigneePicker
-								value={task.assignedUserId ?? null}
+							value={task.assignedUserId ?? null}
 							onChange={(assignedUserId) => update({ assignedUserId })}
 							disabled={submitting}
 						/>
@@ -197,7 +197,8 @@ export function EditTaskDialog({ taskId, onClose, onSaved }: EditTaskDialogProps
 							>
 								<option value="false">Active</option>
 								<option value="true">Archived</option>
-							</select>						</div>
+							</select>
+						</div>
 					</div>
 
 					{error && (

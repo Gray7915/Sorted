@@ -135,21 +135,23 @@ public static class MatterEndpoints
         var matter = await db.Matters.FirstOrDefaultAsync(x => x.Id == MatterId);
         if (matter is null) return TypedResults.NotFound();
 
-        var userList = await (
+        var users = await (
             from um in db.UserToMatter
             join user in db.Users on um.UserId equals user.Id
             where um.MatterId == MatterId
-            select user.Name).ToListAsync();
+            select new { user.Id, user.Name }).ToListAsync();
 
-        var clientList = await (
-            from um in db.ClientToMatter
-            join client in db.Clients on um.ClientId equals client.Id
-            where um.MatterId == MatterId
-            select client.Name).ToListAsync();
+        var clients = await (
+            from cm in db.ClientToMatter
+            join client in db.Clients on cm.ClientId equals client.Id
+            where cm.MatterId == MatterId
+            select new { client.Id, client.Name }).ToListAsync();
 
-
-        return TypedResults.Ok(new MatterDataTransferObject(matter.Id, matter.FirmId, matter.MatterReference, matter.Name,
-            matter.IsArchived, matter.CreatedAt, matter.UpdatedAt, userList, clientList));
+        return TypedResults.Ok(new MatterDataTransferObject(
+            matter.Id, matter.FirmId, matter.MatterReference, matter.Name,
+            matter.IsArchived, matter.CreatedAt, matter.UpdatedAt,
+            users.Select(u => u.Name).ToList(), clients.Select(c => c.Name).ToList(),
+            clients.Select(c => c.Id).ToList(), users.Select(u => u.Id).ToList()));
     }
 
     private static async Task<Results<Ok<MatterDataTransferObject>, NotFound, BadRequest<string>>> UpdateMatter(

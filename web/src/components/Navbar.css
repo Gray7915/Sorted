@@ -23,7 +23,7 @@
   text-align: center;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--primary);
+  color: mix(in srgb, var(--primary) 30%, background-color);
 }
 
 .sidebar-nav {
@@ -75,7 +75,7 @@
 }
 
 .sidebar-link.active {
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 75%, var(--background));
   color: var(--text);
   font-weight: 600;
 }

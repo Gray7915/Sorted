@@ -1,11 +1,8 @@
 import { useState } from "react";
-import { useGetToken } from "../../../auth/useGetToken";
-import { ApiError, useApi } from "../../../api/useApi";
+import { useApi } from "../../../api/useApi";
 
-const API = import.meta.env.VITE_API_BASE_URL as string;
-
-type Role = "Admin" | "Member";   // match your UserRole enum names
-const ROLES: Role[] = ["Member", "Admin"];
+type Role = "Admin" | "Staff";   // match your UserRole enum names
+const ROLES: Role[] = ["Staff", "Admin"];
 
 type InvitationCreated = {
   id: string;
@@ -18,7 +15,7 @@ type InvitationCreated = {
 export function SendInvite() {
 	const api = useApi();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("Member");
+  const [role, setRole] = useState<Role>("Staff");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +37,7 @@ export function SendInvite() {
 
       setCreated(invitation);
       setEmail("");
-      setRole("Member");
+      setRole("Staff");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

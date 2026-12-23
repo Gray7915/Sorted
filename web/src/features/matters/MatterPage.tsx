@@ -2,8 +2,10 @@ import { useState } from "react";
 import { MatterList } from "./components/MatterList";
 import { useMatters } from "../matters/hooks/useMatters";
 import "../../index.css";
+import "../tasks/Tasks.css";
 import { EditMatterPage } from "./EditMatterPage";
 import { CreateMatterPage } from "./CreateMatterDialog";
+import { ContextSidebar } from "../../components/ContextSidebar";
 
 export default function MatterPage() {
     const {
@@ -17,21 +19,28 @@ export default function MatterPage() {
     const [creating, setCreating] = useState(false);
 
     return (
-        <div className="flex flex-col flex-1 p-8">
-            <div className="flex flex-col items-start gap-4">
-                <h1 className="text-3xl font-semibold text-black">Matters</h1>
-
-                <button onClick={() => setCreating(true)} className="task-btn task-btn--primary">
-                    Create Matter
-                </button>
+        <div className="tasks-page">
+            <div className="tasks-page__header">
+                <h1 className="title tasks-page__title">Matters</h1>
             </div>
 
-            <MatterList
-                matters={matters}
-                loading={mattersLoading && matters.length === 0}
-                error={mattersError}
-                OnSelect={setSelectedId}
-            />
+            <div className="tasks-page__body">
+                <ContextSidebar title="">
+                    <button type="button" onClick={() => setCreating(true)} className="task-btn task-btn--primary">
+                        Create Matter
+                    </button>
+                </ContextSidebar>
+
+                <div className="tasks-page__scroll">
+                    <MatterList
+                        matters={matters}
+                        loading={mattersLoading && matters.length === 0}
+                        error={mattersError}
+                        OnSelect={setSelectedId}
+                    />
+                </div>
+            </div>
+
 
             {selectedId && (
                 <EditMatterPage

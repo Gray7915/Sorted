@@ -1,0 +1,92 @@
+/* Uses the palette defined on :root in index.css:
+   --text, --background, --primary, --secondary, --accent */
+
+.tasks-page {
+  --sidebar-width: 250px;
+  --body-gap: 16px;
+
+  color: var(--text);
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: var(--body-gap);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  align-self: stretch;
+}
+
+.tasks-page__header,
+.tasks-page__body {
+  display: contents;
+}
+
+.tasks-page__title {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  margin-bottom: 12px;    
+  font-size: 3rem;
+  line-height: 1;
+  height: 3rem;
+}
+
+.InternalSiteSelector {
+  grid-column: 2;
+  box-sizing: border-box;
+  margin-bottom: 12px; 
+}
+
+
+
+.tasks-page__top {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  flex-shrink: 0;
+}
+
+.tasks-page__main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.tasks-page__scroll {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 0;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+}
+
+.tasks-page .context-sidebar {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  width: 100%;
+  max-height: 100%;
+}
+
+.context-sidebar > .context-sidebar__content {
+  grid-column: 1;
+  grid-row: 3;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.tasks-page__top {
+  flex-shrink: 0;
+}
+
+
+.tasks-page__scroll:hover,
+.tasks-page__scroll:focus-within {
+  scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent;
+}

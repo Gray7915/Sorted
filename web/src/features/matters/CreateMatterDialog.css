@@ -22,10 +22,27 @@
 }
 
 .create-matter__option {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	cursor: pointer;
+	font: inherit;
+	width: fit-content;
+
+	padding: 8px 10px;
+	color: var(--text);
+	background: var(--background);
+	border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+	border-radius: 6px;
+}
+
+
+.create-task__field input,
+.create-task__field select,
+.create-task__field textarea {
+  font: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 6px;
 }
 
 .create-matter__option input {

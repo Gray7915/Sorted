@@ -6,6 +6,7 @@ import "../tasks/Tasks.css";
 import "../tasks/CreateTaskPage.css";
 import "./CreateMatterDialog.css";
 import type { MatterDto } from "./types";
+import { MultiSelect } from "../../components/MultiSelect";
 
 // Assumed shape of GET /api/clients and GET /api/users. Adjust to match your endpoints.
 interface Option {
@@ -44,58 +45,6 @@ function useOptions(path: string, label: string, enabled = true) {
 	return { options, loading, error };
 }
 
-interface CheckboxListProps {
-	legend: string;
-	options: Option[];
-	loading: boolean;
-	error: string | null;
-	selected: string[];
-	onChange: (ids: string[]) => void;
-	disabled: boolean;
-}
-
-function CheckboxList({
-	legend,
-	options,
-	loading,
-	error,
-	selected,
-	onChange,
-	disabled,
-}: CheckboxListProps) {
-	function toggle(id: string) {
-		onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
-	}
-
-	return (
-		<fieldset className="create-matter__fieldset" disabled={disabled}>
-			<legend>
-				{legend} <span className="create-task__optional">(optional)</span>
-			</legend>
-
-			{loading && <span className="create-task__hint">Loading…</span>}
-			{error && <span className="create-task__hint create-task__hint--error">{error}</span>}
-			{!loading && !error && options.length === 0 && (
-				<span className="create-task__hint">None available yet.</span>
-			)}
-
-			{options.length > 0 && (
-				<div className="create-matter__options">
-					{options.map((o) => (
-						<label key={o.id} className="create-matter__option">
-							<input
-								type="checkbox"
-								checked={selected.includes(o.id)}
-								onChange={() => toggle(o.id)}
-							/>
-							{o.name}
-						</label>
-					))}
-				</div>
-			)}
-		</fieldset>
-	);
-}
 
 interface CreateMatterDialogProps {
 	onClose: () => void;
@@ -207,7 +156,7 @@ export function CreateMatterPage({
 						/>
 					</div>
 
-					<CheckboxList
+					<MultiSelect
 						legend="Clients"
 						{...clients}
 						selected={clientIds}
@@ -216,7 +165,7 @@ export function CreateMatterPage({
 					/>
 
 					{isAdmin && (
-						<CheckboxList
+						<MultiSelect
 							legend="Assigned users"
 							{...users}
 							selected={assignedUserIds}

@@ -1,14 +1,40 @@
 .InternalSiteSelector{
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        box-sizing: border-box;
+ display: flex;
+    flex-direction: row;
+    align-items: stretch;    /* buttons fill the full height */
+    overflow: hidden;        /* clips them to the rounded corners */
+    box-sizing: border-box;
+    height: 3rem;
+    border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+    border-radius: 8px;
+    background-color: var(--islandbackground);
+    justify-self: start;
+    width: fit-content;
+}
 
-        border: 1px solid var(--font-sans);
-        border-radius: 8px;
-        background-color: var(--islandbackground);
-        padding: 15px;
 
-        justify-self: start;
-        width: fit-content;
-    }
+.InternalSiteSelector__link {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+  transition: background-color 0.2s, color 0.2s;
+  border-radius: 8px;
+}
+
+.InternalSiteSelector__link:hover {
+  background: color-mix(in srgb, var(--primary) 35%, #fff);
+  color: var(--text);
+}
+
+.InternalSiteSelector__link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;  /* inside, so overflow: hidden doesn't clip it */
+}
+
+.InternalSiteSelector__link:active,
+.InternalSiteSelector__link.active {
+  background: var(--primary);
+  color: var(--text);
+}

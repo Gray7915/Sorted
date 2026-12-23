@@ -24,19 +24,20 @@
 .tasks-page__title {
   grid-column: 1;
   grid-row: 2;
-  align-self: center;
-  margin: 0 0 12px;
-  line-height: normal;
+  align-self: start;
+  margin-bottom: 12px;    
+  font-size: 3rem;
+  line-height: 1;
+  height: 3rem;
 }
 
-
-.tasks-page__header > :nth-child(2) {
+.InternalSiteSelector {
   grid-column: 2;
-  grid-row: 2;
-  justify-self: start;
-  align-self: center;
-  margin-bottom: 12px;
+  box-sizing: border-box;
+  margin-bottom: 12px; 
 }
+
+
 
 .tasks-page__top {
   grid-column: 1 / -1;

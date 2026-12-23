@@ -11,6 +11,12 @@ export const appRoutes = [
 	{ path: "/calendar", element: <CalendarPage />, nav: { icon: calendarIcon } },
 	{ path: "/email", element: <EmailPage />, nav: { icon: emailIcon } },
 	{ path: "/tasks", element: <TasksPage />, nav: { label: "Tasks" } },
-	{ path: "/team", element: <TeamPage />, nav: { label: "Team" }, adminOnly: true },
+	{ path: "/tasks/templates", element: <TasksPage /> },
 	{ path: "/matters", element: <MatterPage />, nav: { label: "Matters" } },
+	{ path: "/team", element: <TeamPage />, nav: { label: "Team" }, adminOnly: true },
+];
+
+export const taskLinks = [
+    { path: "/tasks", label: "All Tasks", end: true },
+    { path: "/tasks/templates", label: "Templates" },
 ];

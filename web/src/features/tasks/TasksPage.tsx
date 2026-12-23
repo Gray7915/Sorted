@@ -10,9 +10,11 @@ import { useApi } from "../../api/useApi";
 import type { TaskStatus } from "./types";
 import "./Tasks.css";
 import { ContextSidebar } from "../../components/ContextSidebar";
-import { InternalSiteSelector } from "../../components/InternalSiteSelector";
+import { InternalSiteSelector, SelectorLink } from "../../components/InternalSiteSelector";
+import { taskLinks } from "../../routes";
 
 export function TasksPage() {
+	const SHOW_TASK_SELECTOR: boolean = false;
 
 	const [priority, setPriority] = useState<TaskPriority | "">("");
 	const [includeArchived, setIncludeArchived] = useState(false);
@@ -49,10 +51,18 @@ export function TasksPage() {
 					</p>
 				)}
 			</div>
-			
+
 			<div className="tasks-page__header">
 				<h1 className="title tasks-page__title">Tasks</h1>
-				<InternalSiteSelector></InternalSiteSelector>
+				{SHOW_TASK_SELECTOR && (
+					<InternalSiteSelector>
+						{taskLinks.map(({ path, label, end }) => (
+							<SelectorLink key={path} to={path} end={end}>
+								{label}
+							</SelectorLink>
+						))}
+					</InternalSiteSelector>
+				)}
 			</div>
 
 			<div className="tasks-page__body">
@@ -98,15 +108,7 @@ export function TasksPage() {
 			}
 
 			{
-				showCreateDialog && (
-					<CreateTaskDialog
-						onClose={() => setShowCreateDialog(false)}
-						onSaved={() => {
-							setShowCreateDialog(false);
-							reload();
-						}}
-					/>
-				)
+				showCreateDialog && (<CreateTaskDialog onClose={() => setShowCreateDialog(false)} onSaved={() => { setShowCreateDialog(false); reload(); }} />)
 			}
 		</div >
 	);

@@ -125,6 +125,7 @@
 .task-filters__field {
   display: grid;
   grid-template-columns: 45px 1fr;
+  max-width: 45px 1fr;
   align-items: center;
   gap: 6px;
   font-size: 0.9rem;
@@ -137,6 +138,14 @@
   border: 1px solid var(--accent);
   background: var(--background);
   color: var(--text);
+}
+
+
+.task-filters__field select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .task-filters input[type="checkbox"] {

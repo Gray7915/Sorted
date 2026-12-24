@@ -36,8 +36,10 @@ export function useTasks({ includeArchived }: TaskFilterState) {
 
   // Load on mount and whenever a filter changes. Cleanup invalidates in-flight requests.
   useEffect(() => {
-    reload();
+    const timeoutId = setTimeout(() => { reload(); }, 0);
+
     return () => {
+      clearTimeout(timeoutId);
       requestId.current++;
     };
   }, [reload]);

@@ -1,5 +1,5 @@
 .edit-task-dialog {
-	width: min(40rem, calc(100vw - 2rem));
+	width: min(60rem, calc(100vw - 2rem));
 	max-height: calc(100vh - 2rem);
 	margin: auto;
 	padding: 0;

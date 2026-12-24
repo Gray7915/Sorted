@@ -1,0 +1,30 @@
+.detailsContainer {
+    display: grid;
+    grid-template-columns: 1.5fr 2fr;
+    gap: 12px;
+    align-items: start;
+}
+
+.smallDetails {
+    grid-column: 1;
+}
+
+.listDetails {
+    grid-column: 2;
+}
+
+.matterTasks {
+    grid-column: 1 / -1;
+    padding-top: 16px;
+}
+
+.tasks-scroll {
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  max-height: calc(22vh);
+  overflow-y: auto;
+  padding-top: 0;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}

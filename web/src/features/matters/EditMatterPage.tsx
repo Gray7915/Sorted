@@ -4,10 +4,15 @@ import { ApiError, useApi } from "../../api/useApi";
 import { useMe } from "../../auth/FirmGate";
 import { MultiSelect } from "../../components/MultiSelect";
 import type { MatterDto } from "./types";
+import { TaskList } from "../tasks/components/TaskList";
+import { useTasksForMatter } from "./hooks/useTasksForMatter";
+import type { TaskStatus } from "../tasks/types";
+
 import "../tasks/Tasks.css";
 import "../tasks/CreateTaskPage.css";
 import "../tasks/EditTaskDialog.css";
 import "./CreateMatterDialog.css";
+import "./EditMatterPage.css"
 
 // Assumed shape of GET /api/clients and GET /api/users. Adjust to match your endpoints.
 interface Option {
@@ -67,6 +72,8 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 	const [matter, setMatter] = useState<MatterDto | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const matterTasks = useTasksForMatter(matterId);
+	const [statusError, setStatusError] = useState<string | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -129,7 +136,9 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 			setSubmitting(false);
 		}
 	}
-	console.log("matter:", matter, "users:", users.options);
+
+
+
 	return (
 		<dialog
 			ref={dialogRef}
@@ -151,62 +160,85 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 			{matter ? (
 				<form className="create-task" onSubmit={handleSubmit} noValidate>
 					<h2 className="title">Edit Matter</h2>
+					<div className="detailsContainer">
+						<div className="smallDetails">
+							<div className="create-task__field">
+								<label htmlFor="matter-reference">Matter reference</label>
+								<input
+									id="matter-reference"
+									type="text"
+									value={matter.matterReference}
+									onChange={(e) => update({ matterReference: e.target.value })}
+									disabled={submitting}
+								/>
+							</div>
 
-					<div className="grid grid-cols-2 gap-4">
-						<div className="create-task__field">
-							<label htmlFor="matter-reference">Matter reference</label>
-							<input
-								id="matter-reference"
-								type="text"
-								value={matter.matterReference}
-								onChange={(e) => update({ matterReference: e.target.value })}
-								disabled={submitting}
-							/>
+							<div className="create-task__field">
+								<label htmlFor="matter-name">Name</label>
+								<input
+									id="matter-name"
+									type="text"
+									value={matter.name}
+									onChange={(e) => update({ name: e.target.value })}
+									disabled={submitting}
+								/>
+							</div>
+
+							<div className="create-task__field">
+								<label htmlFor="archived">Archive</label>
+								<select
+									id="archived"
+									value={String(matter.isArchived)}
+									onChange={(e) => update({ isArchived: e.target.value === "true" })}
+									disabled={submitting}
+								>
+									<option value="false">Active</option>
+									<option value="true">Archived</option>
+								</select>
+							</div>
 						</div>
 
-						<div className="create-task__field">
-							<label htmlFor="matter-name">Name</label>
-							<input
-								id="matter-name"
-								type="text"
-								value={matter.name}
-								onChange={(e) => update({ name: e.target.value })}
+						<div className="listDetails">
+							<MultiSelect
+								legend="Clients"
+								{...clients}
+								selected={matter.clientIds ?? []}
+								onChange={(clientIds) => update({ clientIds })}
 								disabled={submitting}
 							/>
+
+							{isAdmin && (
+								<MultiSelect
+									legend="Assigned users"
+									{...users}
+									selected={matter.assignedUserIds ?? []}
+									onChange={(assignedUserIds) => update({ assignedUserIds })}
+									disabled={submitting}
+								/>
+							)}
 						</div>
 
-						<div className="create-task__field">
-							<label htmlFor="archived">Archive</label>
-							<select
-								id="archived"
-								value={String(matter.isArchived)}
-								onChange={(e) => update({ isArchived: e.target.value === "true" })}
-								disabled={submitting}
-							>
-								<option value="false">Active</option>
-								<option value="true">Archived</option>
-							</select>
+						<div className="matterTasks">
+							<h3>Tasks</h3>
+
+							{matterTasks.loading && <p>Loading tasks...</p>}
+
+							{matterTasks.error && (
+								<p className="task-message task-message--error">
+									{matterTasks.error}
+								</p>
+							)}
+
+							<div className="tasks-scroll">
+								<TaskList
+									tasks={matterTasks.tasks}
+									loading={matterTasks.loading}
+									error={matterTasks.error}
+									onStatusChange={changeStatus}
+								/>
+							</div>
 						</div>
 					</div>
-
-					<MultiSelect
-						legend="Clients"
-						{...clients}
-						selected={matter.clientIds ?? []}
-						onChange={(clientIds) => update({ clientIds })}
-						disabled={submitting}
-					/>
-
-					{isAdmin && (
-						<MultiSelect
-							legend="Assigned users"
-							{...users}
-							selected={matter.assignedUserIds ?? []}
-							onChange={(assignedUserIds) => update({ assignedUserIds })}
-							disabled={submitting}
-						/>
-					)}
-
 					<p className="create-task__hint">
 						Created {new Date(matter.createdAt).toLocaleString()} · Updated{" "}
 						{new Date(matter.updatedAt).toLocaleString()}
@@ -244,4 +276,19 @@ export function EditMatterPage({ matterId, onClose, onSaved }: EditMatterDialogP
 			)}
 		</dialog>
 	);
+
+	async function changeStatus(id: string, status: TaskStatus) {
+		setStatusError(null);
+
+		try {
+			await api(`/api/tasks/${id}/status`, {
+				method: "PUT",
+				json: { status },
+			});
+
+			matterTasks.reload();
+		} catch {
+			setStatusError("Couldn't update the status. Try again.");
+		}
+	}
 }

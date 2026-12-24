@@ -21,44 +21,49 @@
     border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
 }
 
-.multi-select__chip button { border: none; background: none; padding: 0; cursor: pointer; }
+.multi-select__chip button { 
+    border: none; 
+    background: none; 
+    padding: 0; 
+    cursor: pointer;
+}
 
 .multi-select__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 3px 6px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--background);
-      border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 3px 6px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--background);
+    border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
 
 }
 
 .multi-select__bar select {
-  flex: 1 1 80px;   /* fills the space after the chips */
-  min-width: 0;
-  border: none;
-  background: transparent;
-  font: inherit;
-  color: var(--text);
-  cursor: pointer;
-  background: var(--background);
-  
+    flex: 1 1 80px;   /* fills the space after the chips */
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    background: var(--background);
+    
 }
 
 .multi-select__clear {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  background: var(--background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    background: var(--background);
 }
